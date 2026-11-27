@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Mensajería Interna — Paniagua Carvajal</title>
+ <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script id="tailwind-config">
+ globalThis.tailwind = globalThis.tailwind || {};
+ globalThis.tailwind.config = {
+ darkMode: 'class',
+ theme: {
+ extend: {
+ colors: {
+ 'accent': '#D97707',
+ 'success': '#15803D',
+ 'on-success': '#FFFFFF',
+ 'success-container': '#DCFCE7',
+ 'on-success-container': '#14532D',
+ 'warning': '#B45309',
+ 'on-warning': '#FFFFFF',
+ 'warning-container': '#FEF3C7',
+ 'on-warning-container': '#78350F',
+ 'info': '#1D4ED8',
+ 'on-info': '#FFFFFF',
+ 'info-container': '#DBEAFE',
+ 'on-info-container': '#1E3A8A',
+ 'light-primary': '#0037B0',
+ 'light-on-primary': '#FFFFFF',
+ 'light-primary-container': '#1D4ED8',
+ 'light-on-primary-container': '#FFFFFF',
+ 'light-secondary': '#4D5B94',
+ 'light-on-secondary': '#FFFFFF',
+ 'light-secondary-container': '#E0E7FF',
+ 'light-on-secondary-container': '#1E293B',
+ 'light-tertiary': '#6B3700',
+ 'light-on-tertiary': '#FFFFFF',
+ 'light-tertiary-container': '#FEF3C7',
+ 'light-on-tertiary-container': '#78350F',
+ 'light-error': '#BA1A1A',
+ 'light-on-error': '#FFFFFF',
+ 'light-error-container': '#FFDAD6',
+ 'light-on-error-container': '#93000A',
+ 'light-background': '#F8FAFC',
+ 'light-on-background': '#1A1B23',
+ 'light-surface': '#F8FAFC',
+ 'light-surface-dim': '#E2E8F0',
+ 'light-surface-bright': '#FFFFFF',
+ 'light-surface-container-lowest': '#FFFFFF',
+ 'light-surface-container-low': '#F1F5F9',
+ 'light-surface-container': '#E8EEF5',
+ 'light-surface-container-high': '#E2E8F0',
+ 'light-surface-container-highest': '#CBD5E1',
+ 'light-on-surface': '#1A1B23',
+ 'light-surface-variant': '#E2E8F0',
+ 'light-on-surface-variant': '#434655',
+ 'light-outline': '#64748B',
+ 'light-outline-variant': '#CBD5E1',
+ 'light-inverse-surface': '#1E293B',
+ 'light-inverse-on-surface': '#F8FAFC',
+ 'light-inverse-primary': '#B7C4FF'
+ },
+ borderRadius: {
+ 'sm': '4px',
+ 'DEFAULT': '6px',
+ 'md': '8px',
+ 'lg': '12px',
+ 'xl': '16px',
+ 'full': '9999px'
+ },
+ spacing: {
+ 'gutter-xs': '4px',
+ 'gutter-sm': '8px',
+ 'gutter-md': '12px',
+ 'gutter-lg': '16px',
+ 'gutter-xl': '24px',
+ 'section': '24px',
+ 'page-margin': '24px'
+ },
+ fontFamily: {
+ 'display': ['"Outfit"', 'sans-serif'],
+ 'headline': ['"Outfit"', 'sans-serif'],
+ 'title': ['"DM Sans"', 'sans-serif'],
+ 'body': ['"DM Sans"', 'sans-serif'],
+ 'label': ['"DM Sans"', 'sans-serif'],
+ 'code': ['"JetBrains Mono"', 'monospace']
+ },
+ fontSize: {
+ 'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+ 'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+ 'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+ 'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+ 'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+ 'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+ 'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+ 'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+ 'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
+ }
+ }
+ }
+ };
+ </script>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+ <style>
+ .material-symbols-outlined {
+ display: inline-block;
+ width: 1em;
+ height: 1em;
+ line-height: 1 !important;
+ box-sizing: content-box;
+ overflow: hidden;
+ white-space: nowrap;
+ direction: ltr;
+ vertical-align: middle;
+ }
+ #sheet-inst-editor:empty:before {
+ content: attr(data-placeholder);
+ color: #64748B;
+ pointer-events: none;
+ }
+ #sheet-inst-editor ul, #prev-inst ul {
+ list-style-type: disc;
+ padding-left: 1.25rem;
+ margin: 0.25rem 0;
+ }
+ #sheet-inst-editor ol, #prev-inst ol {
+ list-style-type: decimal;
+ padding-left: 1.25rem;
+ margin: 0.25rem 0;
+ }
+ @page {
+ size: A4 portrait;
+ margin: 10mm;
+ }
+ @media print {
+ html, body {
+ background: #ffffff !important;
+ margin: 0 !important;
+ padding: 0 !important;
+ width: 100% !important;
+ height: auto !important;
+ overflow: visible !important;
+ -webkit-print-color-adjust: exact !important;
+ print-color-adjust: exact !important;
+ }
+ body * {
+ visibility: hidden !important;
+ }
+ #a4-print-sheet, #a4-print-sheet * {
+ visibility: visible !important;
+ }
+ #a4-print-sheet {
+ position: fixed !important;
+ left: 0 !important;
+ top: 0 !important;
+ width: 190mm !important;
+ min-height: 277mm !important;
+ margin: 0 !important;
+ padding: 10mm !important;
+ border: 1.5px solid #1A1B23 !important;
+ border-radius: 0 !important;
+ background: #ffffff !important;
+ box-shadow: none !important;
+ z-index: 99999 !important;
+ page-break-inside: avoid;
+ }
+ }
+ </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+ 
+ <!-- PANTALLA 1: INICIO DE SESIÓN -->
+ <div id="login-view" class="relative min-h-screen overflow-hidden bg-gradient-to-b from-light-inverse-surface via-light-inverse-surface to-light-on-surface">
+ <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 -top-40 h-96 bg-gradient-to-b from-light-primary/25 to-transparent blur-3xl"></div>
+ <main class="relative z-10 min-h-screen flex flex-col items-center justify-between px-page-margin py-gutter-xl">
+ <div class="w-full max-w-md flex flex-col items-center gap-gutter-lg my-auto">
+ <header class="flex flex-col items-center text-center gap-gutter-sm">
+ <div class="w-24 h-24 rounded-full bg-light-surface-container-lowest border-2 border-warning shadow-lg flex items-center justify-center p-2">
+ <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+ <defs>
+ <linearGradient id="pc-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+ <stop offset="0%" stop-color="#F6D365"></stop>
+ <stop offset="50%" stop-color="#D4AF37"></stop>
+ <stop offset="100%" stop-color="#9A7209"></stop>
+ </linearGradient>
+ </defs>
+ <circle cx="50" cy="50" r="46" fill="url(#pc-gold)"></circle>
+ <rect x="18" y="64" width="64" height="3.5" rx="1.5" fill="#1E293B"></rect>
+ <rect x="22" y="71" width="56" height="3.5" rx="1.5" fill="#1E293B"></rect>
+ <rect x="28" y="78" width="44" height="3.5" rx="1.5" fill="#1E293B"></rect>
+ <rect x="36" y="85" width="28" height="3.5" rx="1.5" fill="#1E293B"></rect>
+ <rect x="48" y="18" width="4" height="44" rx="2" fill="#1E293B"></rect>
+ <path d="M26 28 Q50 20 74 28" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+ <path d="M26 28 L19 48 L33 48 Z" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"></path>
+ <path d="M17 48 Q26 55 35 48 Z" fill="#1E293B"></path>
+ <path d="M74 28 L67 48 L81 48 Z" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"></path>
+ <path d="M65 48 Q74 55 83 48 Z" fill="#1E293B"></path>
+ <circle cx="50" cy="18" r="3.5" fill="#1E293B"></circle>
+ </svg>
+ </div>
+ <div class="flex flex-col gap-0.5">
+ <h1 class="font-headline text-headline-lg text-light-inverse-on-surface tracking-tight">Paniagua Carvajal</h1>
+ <p class="font-label text-label-sm uppercase tracking-wider text-light-inverse-primary">Abogados • Asesores Migratorios • Intérpretes Judiciales</p>
+ </div>
+ </header>
+ 
+ <section aria-label="Formulario de acceso" class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-xl overflow-hidden">
+ <div class="bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm flex items-center justify-between">
+ <div class="flex items-center gap-gutter-sm">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+ <span class="font-label text-label-lg">Entrada Sistema</span>
+ </div>
+ <span id="db-mode-badge" class="font-code text-code-sm opacity-90">v2.3</span>
+ </div>
+ <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+ <div class="flex flex-col gap-gutter-xs text-center">
+ <h2 class="font-headline text-headline-md text-light-primary">Iniciar Sesión</h2>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Ingresa tus credenciales para acceder al control de mensajería interna.</p>
+ </div>
+ <form onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-md">
+ <div id="login-error" class="hidden px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm" role="alert"></div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="login-user" class="font-label text-label-lg text-light-on-surface">Usuario</label>
+ <input id="login-user" type="text" required placeholder="Usuario" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="login-pass" class="font-label text-label-lg text-light-on-surface">Contraseña</label>
+ <div class="relative">
+ <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-gutter-md py-gutter-sm pr-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+ <button type="button" onclick="togglePassword()" aria-label="Mostrar u ocultar contraseña" class="absolute right-gutter-sm top-1/2 -translate-y-1/2 p-gutter-xs text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span id="eye-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+ </button>
+ </div>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+ <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+ <span class="font-label text-label-lg">Aceptar</span>
+ </button>
+ <button type="button" onclick="resetLoginForm()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-error hover:text-light-error transition-colors cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+ <span class="font-label text-label-lg">Cancelar</span>
+ </button>
+ </div>
+ </form>
+ </div>
+ </section>
+ </div>
+ <footer class="text-center pt-gutter-md">
+ <p class="inline-block px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest/85 border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+ Sistema Interno de Mensajería • Derechos Reservados Paniagua Carvajal
+ </p>
+ </footer>
+ </main>
+ </div>
+ 
+ <!-- APLICACIÓN PRINCIPAL -->
+ <div id="app-shell" class="hidden min-h-screen flex bg-light-surface text-light-on-surface">
+ <aside id="app-sidebar" class="w-64 shrink-0 min-h-screen bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg">
+ <div class="flex flex-col gap-gutter-xl">
+ <div class="flex items-center gap-gutter-md px-gutter-sm pt-gutter-xs">
+ <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+ <span class="material-symbols-outlined text-headline-md" aria-hidden="true">balance</span>
+ </div>
+ <div class="min-w-0">
+ <p class="font-headline text-title-md text-light-on-surface leading-tight">Paniagua Carvajal</p>
+ <p class="font-label text-label-sm text-light-on-surface-variant">Mensajería Interna</p>
+ </div>
+ </div>
+ 
+ <nav aria-label="Navegación principal" class="flex flex-col gap-gutter-xs">
+ <p class="px-gutter-md pb-gutter-xs font-label text-label-sm uppercase text-light-on-surface-variant">Operación Diaria</p>
+ <button type="button" id="nav-btn-docs" onclick="switchView('docs')" class="w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant cursor-pointer text-left">
+ <span class="flex items-center gap-gutter-sm min-w-0">
+ <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+ <span class="font-label text-label-lg truncate">Control de Trámites</span>
+ </span>
+ <span id="nav-count-docs" class="font-code text-code-sm text-light-primary tabular-nums shrink-0">0</span>
+ </button>
+ <button type="button" id="nav-btn-sheets" onclick="switchView('sheets')" class="w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors cursor-pointer text-left">
+ <span class="flex items-center gap-gutter-sm min-w-0">
+ <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">receipt_long</span>
+ <span class="font-label text-label-lg truncate">Historial de Partes</span>
+ </span>
+ <span id="nav-count-sheets" class="font-code text-code-sm text-light-on-surface-variant tabular-nums shrink-0">0</span>
+ </button>
+ 
+ <p class="px-gutter-md pt-gutter-lg pb-gutter-xs font-label text-label-sm uppercase text-light-on-surface-variant">Administración</p>
+ <button type="button" id="nav-btn-requesters" onclick="switchView('requesters')" class="w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors cursor-pointer text-left">
+ <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+ <span class="font-label text-label-lg truncate">Solicitantes</span>
+ </button>
+ <button type="button" id="nav-btn-users" onclick="switchView('users')" class="w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors cursor-pointer text-left">
+ <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">shield_person</span>
+ <span class="font-label text-label-lg truncate">Usuarios de Acceso</span>
+ </button>
+ </nav>
+ </div>
+ 
+ <div class="border-t border-light-outline-variant pt-gutter-lg flex flex-col gap-gutter-md">
+ <div id="sync-indicator" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container text-light-on-surface-variant font-code text-code-sm flex items-center justify-between">
+ <span id="sync-status-text">Modo Local</span>
+ <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-warning"></span>
+ </div>
+ <div class="flex items-center gap-gutter-sm px-gutter-xs">
+ <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+ <span id="sidebar-user-initials" class="font-label text-label-sm">AD</span>
+ </div>
+ <div class="min-w-0 flex-1">
+ <p id="sidebar-user-name" class="font-label text-label-lg text-light-on-surface truncate">Usuario</p>
+ <p id="sidebar-user-role" class="font-body text-body-sm text-light-on-surface-variant truncate">Operador</p>
+ </div>
+ </div>
+ <button type="button" onclick="lockSession()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error transition-colors cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+ <span class="font-label text-label-lg">Bloquear Sesión</span>
+ </button>
+ </div>
+ </aside>
+ 
+ <div id="app-main-wrap" class="flex-1 min-w-0 flex flex-col">
+ 
+ <!-- VISTA A: CONTROL DE DOCUMENTOS Y MENSAJERÍA -->
+ <div id="view-docs" class="flex-1 flex flex-col">
+ <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-lg">
+ <div>
+ <h1 class="font-headline text-headline-lg text-light-on-surface">Control de Documentos y Mensajería</h1>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Seguimiento diario de trámites jurídicos, traducciones y envíos externos</p>
+ </div>
+ <div class="flex items-center gap-gutter-md shrink-0">
+ <button type="button" onclick="refreshAllData()" title="Sincronizar ahora" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">sync</span>
+ <span class="font-label text-label-lg">Actualizar</span>
+ </button>
+ <button type="button" onclick="switchView('sheets')" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">print</span>
+ <span class="font-label text-label-lg">Planilla del Día</span>
+ </button>
+ <button type="button" onclick="openNewDocModal()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+ <span class="font-label text-label-lg">Nuevo Documento</span>
+ </button>
+ </div>
+ </header>
+ 
+ <main class="flex-1 p-page-margin flex flex-col gap-section">
+ <section aria-label="Resumen operativo" class="grid grid-cols-5 gap-gutter-lg">
+ <button type="button" onclick="quickFilterStatus('Enviado')" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer">
+ <header class="flex items-center justify-between w-full">
+ <span class="font-label text-label-sm uppercase text-info">Enviado</span>
+ <span class="material-symbols-outlined text-title-md text-info" aria-hidden="true">local_shipping</span>
+ </header>
+ <div class="flex items-baseline justify-between w-full">
+ <p id="kpi-enviado" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+ <span class="font-body text-body-sm text-light-on-surface-variant">Con el mensajero</span>
+ </div>
+ </button>
+ 
+ <button type="button" onclick="quickFilterStatus('En espera')" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer">
+ <header class="flex items-center justify-between w-full">
+ <span class="font-label text-label-sm uppercase text-warning">En Espera</span>
+ <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">schedule</span>
+ </header>
+ <div class="flex items-baseline justify-between w-full">
+ <p id="kpi-espera" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+ <span class="font-body text-body-sm text-light-on-surface-variant">En gestión externa</span>
+ </div>
+ </button>
+ 
+ <button type="button" onclick="quickFilterStatus('Recibido')" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer">
+ <header class="flex items-center justify-between w-full">
+ <span class="font-label text-label-sm uppercase text-light-secondary">Recibido</span>
+ <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">inventory_2</span>
+ </header>
+ <div class="flex items-baseline justify-between w-full">
+ <p id="kpi-recibido" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+ <span class="font-body text-body-sm text-light-on-surface-variant">Listo en oficina</span>
+ </div>
+ </button>
+ 
+ <button type="button" onclick="quickFilterStatus('Pausado')" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer">
+ <header class="flex items-center justify-between w-full">
+ <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Pausado</span>
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">pause_circle</span>
+ </header>
+ <div class="flex items-baseline justify-between w-full">
+ <p id="kpi-pausado" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+ <span class="font-body text-body-sm text-light-on-surface-variant">En oficina sin enviar</span>
+ </div>
+ </button>
+ 
+ <button type="button" onclick="toggleDelayFilter()" class="text-left bg-light-surface-container-lowest border border-light-error hover:border-light-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-xs cursor-pointer">
+ <header class="flex items-center justify-between w-full">
+ <span class="font-label text-label-sm uppercase text-light-error">Demora 2+ Días</span>
+ <span class="material-symbols-outlined text-title-md text-light-error" aria-hidden="true">warning</span>
+ </header>
+ <div class="flex items-baseline justify-between w-full">
+ <p id="kpi-demora" class="font-headline text-headline-lg text-light-error tabular-nums">0</p>
+ <span class="font-label text-label-sm text-light-error">Requiere seguimiento</span>
+ </div>
+ </button>
+ </section>
+ 
+ <section aria-label="Filtros y bandeja" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+ <div class="flex items-center justify-between gap-gutter-lg">
+ <div role="tablist" aria-label="Bandejas de trámites" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
+ <button role="tab" id="tab-activos" aria-selected="true" onclick="setBucketTab('active')" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant cursor-pointer">
+ <span class="font-label text-label-lg">Bandeja Activa</span>
+ <span id="tab-count-active" class="font-code text-code-sm text-light-primary tabular-nums">0</span>
+ </button>
+ <button role="tab" id="tab-entregados" aria-selected="false" onclick="setBucketTab('archive')" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="font-label text-label-lg">Entregados</span>
+ <span id="tab-count-archive" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">0</span>
+ </button>
+ <button role="tab" id="tab-todos" aria-selected="false" onclick="setBucketTab('all')" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="font-label text-label-lg">Todos</span>
+ <span id="tab-count-all" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">0</span>
+ </button>
+ </div>
+ <div class="flex items-center gap-gutter-md">
+ <label class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+ <input id="delay-only-checkbox" type="checkbox" onchange="applyFilters()" class="rounded-sm border-light-outline text-light-error focus:ring-light-error">
+ <span class="font-label text-label-lg text-light-on-surface">Solo demora 2+ días</span>
+ </label>
+ <button type="button" onclick="resetFilters()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-primary cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+ <span class="font-label text-label-lg">Limpiar</span>
+ </button>
+ </div>
+ </div>
+ 
+ <div class="grid grid-cols-4 gap-gutter-md">
+ <div class="relative col-span-1">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-gutter-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+ <input id="search-input" type="text" oninput="applyFilters()" placeholder="Buscar..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary">
+ </div>
+ <select id="requester-filter" onchange="applyFilters()" aria-label="Filtrar por solicitante" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <option value="Todos">Solicitante: Todos</option>
+ </select>
+ <select id="category-filter" onchange="applyFilters()" aria-label="Filtrar por categoría" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <option value="Todos">Categoría: Todas</option>
+ </select>
+ <select id="status-filter" onchange="applyFilters()" aria-label="Filtrar por estado" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <option value="Todos">Estado: Todos</option>
+ <option value="Enviado">Enviado</option>
+ <option value="En espera">En espera</option>
+ <option value="Recibido">Recibido</option>
+ <option value="Pausado">Pausado</option>
+ <option value="Entregado">Entregado</option>
+ </select>
+ </div>
+ </section>
+ 
+ <section aria-label="Listado de trámites" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+ <div class="overflow-x-auto">
+ <table class="w-full text-left border-collapse">
+ <thead>
+ <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant whitespace-nowrap">Código</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Documento y Destino</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Categoría</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Solicitante</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant whitespace-nowrap">Espera</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Estado</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant text-right">Detalle</th>
+ </tr>
+ </thead>
+ <tbody id="ledger-tbody" class="divide-y divide-light-outline-variant"></tbody>
+ </table>
+ </div>
+ <div class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between">
+ <p id="table-summary" class="font-body text-body-sm text-light-on-surface-variant">Mostrando 0 trámites</p>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Haz clic en cualquier fila para abrir el inspector lateral</p>
+ </div>
+ </section>
+ </main>
+ </div>
+ 
+ <!-- VISTA B: PLANILLA DE MENSAJERÍA E HISTORIAL -->
+ <div id="view-sheets" class="hidden flex-1 flex flex-col">
+ <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-lg">
+ <div>
+ <h1 class="font-headline text-headline-lg text-light-on-surface">Planilla de Mensajería e Historial</h1>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Genera el parte diario imprimible y consulta planillas archivadas como MENSAJERIA DE (FECHA)</p>
+ </div>
+ <div class="flex items-center gap-gutter-md shrink-0">
+ <button type="button" onclick="printOnlySheet()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">print</span>
+ <span class="font-label text-label-lg">Imprimir Planilla A4</span>
+ </button>
+ <button type="button" onclick="loadActiveDocsIntoSheet()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">playlist_add_check</span>
+ <span class="font-label text-label-lg">Cargar Trámites Activos</span>
+ </button>
+ <button type="button" onclick="saveCurrentSheet()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+ <span class="font-label text-label-lg">Guardar Planilla</span>
+ </button>
+ </div>
+ </header>
+ 
+ <main id="sheets-grid" class="flex-1 p-page-margin grid grid-cols-12 gap-section items-start">
+ <div id="left-form-column" class="col-span-5 flex flex-col gap-section">
+ <section aria-label="Datos de la planilla" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+ <div class="flex items-center justify-between">
+ <h2 class="font-headline text-headline-md text-light-on-surface">Datos de la Planilla del Día</h2>
+ <button type="button" onclick="clearSheetForm()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary cursor-pointer">Limpiar campos</button>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="sheet-nombre" class="font-label text-label-sm text-light-on-surface-variant">Nombre (Destino)</label>
+ <input id="sheet-nombre" type="text" value="" oninput="syncPreview()" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="sheet-fecha" class="font-label text-label-sm text-light-on-surface-variant">Fecha</label>
+ <input id="sheet-fecha" type="text" oninput="syncPreview()" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="sheet-dir" class="font-label text-label-sm text-light-on-surface-variant">Dirección</label>
+ <input id="sheet-dir" type="text" value="" oninput="syncPreview()" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="sheet-de" class="font-label text-label-sm text-light-on-surface-variant">De</label>
+ <input id="sheet-de" type="text" value="" oninput="syncPreview()" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <span id="sheet-metodo-label" class="font-label text-label-sm text-light-on-surface-variant">Método de Pago</span>
+ <div class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-code text-code-sm text-light-on-surface tabular-nums">
+ <span id="form-metodo-desglose">Efectivo: RD$ 0.00 &bull; Transferencia: RD$ 0.00</span>
+ </div>
+ <div class="flex flex-col gap-gutter-xs pt-1">
+ <span class="font-label text-label-sm text-light-on-surface-variant">Total Gastado</span>
+ <div class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-code text-code-sm text-light-primary tabular-nums">
+ <span id="form-total-gastado">Total Gastado: RD$ 0.00</span>
+ </div>
+ </div>
+ </div>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-sm border border-light-outline-variant rounded-lg p-gutter-md bg-light-surface-container-low">
+ <div class="grid grid-cols-12 gap-gutter-xs items-center pb-gutter-xs border-b border-light-outline-variant">
+ <span class="col-span-4 font-label text-label-sm uppercase text-light-on-surface">Tipo de Impuesto</span>
+ <span class="col-span-2 font-label text-label-sm uppercase text-light-on-surface-variant text-center">Método</span>
+ <span class="col-span-2 font-label text-label-sm uppercase text-light-on-surface-variant text-center">Cant.</span>
+ <span class="col-span-2 font-label text-label-sm uppercase text-light-on-surface-variant text-right">Precio Unit.</span>
+ <span class="col-span-2 font-label text-label-sm uppercase text-light-on-surface-variant text-right">Total</span>
+ </div>
+ <div id="form-taxes-rows" class="flex flex-col gap-gutter-xs"></div>
+ <div class="border-t border-light-outline-variant pt-gutter-sm flex items-center justify-between">
+ <span class="font-label text-label-lg text-light-on-surface">Total Impuestos</span>
+ <span id="form-total" class="font-code text-code-sm text-light-primary tabular-nums">RD$ 0.00</span>
+ </div>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-xs">
+ <div class="flex items-center justify-between">
+ <label for="sheet-inst-editor" class="font-label text-label-sm text-light-on-surface-variant">Instrucciones / Documentos en Ruta</label>
+ <span class="font-label text-label-sm text-light-on-surface-variant">Formato enriquecido</span>
+ </div>
+ <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden focus-within:border-light-primary">
+ <div role="toolbar" aria-label="Herramientas de formato" class="flex flex-wrap items-center gap-1 px-gutter-sm py-1.5 bg-light-surface-container-low border-b border-light-outline-variant">
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('bold')" title="Negrita (Ctrl+B)" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_bold</span>
+ </button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('italic')" title="Cursiva (Ctrl+I)" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_italic</span>
+ </button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('underline')" title="Subrayado (Ctrl+U)" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_underlined</span>
+ </button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('strikeThrough')" title="Tachado" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_strikethrough</span>
+ </button>
+ 
+ <span class="w-px h-4 bg-light-outline-variant mx-0.5"></span>
+ 
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('insertUnorderedList')" title="Lista con viñetas" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_list_bulleted</span>
+ </button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('insertOrderedList')" title="Lista numerada" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_list_numbered</span>
+ </button>
+ 
+ <span class="w-px h-4 bg-light-outline-variant mx-0.5"></span>
+ 
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#1A1B23')" title="Color Negro" class="w-5 h-5 rounded-full border border-light-outline bg-[#1A1B23] cursor-pointer"></button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#0037B0')" title="Color Azul Institucional" class="w-5 h-5 rounded-full border border-light-outline bg-[#0037B0] cursor-pointer"></button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#BA1A1A')" title="Color Rojo Urgente" class="w-5 h-5 rounded-full border border-light-outline bg-[#BA1A1A] cursor-pointer"></button>
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('foreColor', '#15803D')" title="Color Verde" class="w-5 h-5 rounded-full border border-light-outline bg-[#15803D] cursor-pointer"></button>
+ <label title="Elegir otro color de texto" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_color_text</span>
+ <input type="color" value="#0037B0" onchange="applyRichFormat('foreColor', this.value)" class="sr-only">
+ </label>
+ 
+ <button type="button" onmousedown="event.preventDefault(); applyRichFormat('hiliteColor', '#FEF3C7')" title="Resaltar en amarillo" class="w-7 h-7 inline-flex items-center justify-center rounded text-warning hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">ink_highlighter</span>
+ </button>
+ 
+ <span class="w-px h-4 bg-light-outline-variant mx-0.5"></span>
+ 
+ <button type="button" onmousedown="event.preventDefault(); clearRichFormat()" title="Quitar formato seleccionado" class="w-7 h-7 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:text-light-error hover:bg-light-surface-container cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">format_clear</span>
+ </button>
+ </div>
+ 
+ <div
+ id="sheet-inst-editor"
+ contenteditable="true"
+ role="textbox"
+ aria-multiline="true"
+ data-placeholder=""
+ oninput="syncPreview()"
+ class="min-h-[120px] max-h-[260px] overflow-y-auto px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface focus:outline-none leading-relaxed"
+ ></div>
+ </div>
+ </div>
+ </section>
+ 
+ <section aria-label="Planillas guardadas" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+ <div class="flex items-center justify-between">
+ <h2 class="font-headline text-headline-md text-light-on-surface">Partes Guardados</h2>
+ <span id="sheets-count" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">0 archivos</span>
+ </div>
+ <div id="saved-sheets-list" class="divide-y divide-light-outline-variant"></div>
+ </section>
+ 
+ <section aria-label="Cierre financiero" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+ <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+ <h2 class="font-headline text-headline-md text-light-on-surface whitespace-nowrap">Cierre Financiero</h2>
+ <div class="inline-flex items-center gap-1 p-0.5 rounded bg-light-surface-container shrink-0" role="tablist">
+ <button type="button" id="fin-tab-day" onclick="setFinancePeriod('day')" class="px-gutter-sm py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm cursor-pointer">Hoy</button>
+ <button type="button" id="fin-tab-week" onclick="setFinancePeriod('week')" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant font-label text-label-sm cursor-pointer">7 días</button>
+ <button type="button" id="fin-tab-month" onclick="setFinancePeriod('month')" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant font-label text-label-sm cursor-pointer">Mes</button>
+ <button type="button" id="fin-tab-all" onclick="setFinancePeriod('all')" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant font-label text-label-sm cursor-pointer">Todo</button>
+ </div>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+ <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Efectivo</span>
+ <p id="fin-efectivo-total" class="font-code text-title-md text-light-on-surface tabular-nums">RD$ 0.00</p>
+ <span id="fin-efectivo-count" class="font-body text-body-sm text-light-on-surface-variant">0 planillas</span>
+ </div>
+ <div class="p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+ <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Transferencia</span>
+ <p id="fin-transfer-total" class="font-code text-title-md text-light-on-surface tabular-nums">RD$ 0.00</p>
+ <span id="fin-transfer-count" class="font-body text-body-sm text-light-on-surface-variant">0 planillas</span>
+ </div>
+ </div>
+ <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between">
+ <span class="font-label text-label-lg text-light-on-surface">Total del Período</span>
+ <span id="fin-period-total" class="font-code text-title-md text-light-primary tabular-nums">RD$ 0.00</span>
+ </div>
+ </section>
+ </div>
+ 
+ <section id="preview-section" aria-label="Vista previa de impresión" class="col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+ <div id="preview-toolbar" class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+ <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Vista Previa de Impresión (A4 • 210 × 297 mm)</span>
+ <span id="sheet-status-msg" class="font-code text-code-sm text-success">Listo</span>
+ </div>
+ <div id="a4-print-sheet" class="w-full aspect-[210/297] border border-light-on-surface rounded-sm p-gutter-xl flex flex-col justify-between gap-gutter-lg bg-light-surface-bright">
+ <div class="flex flex-col gap-gutter-lg">
+ <div class="text-center border-b border-light-on-surface pb-gutter-md">
+ <h2 class="font-headline text-headline-lg text-light-on-surface">PANIAGUA CARVAJAL</h2>
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Abogados • Asesores Migratorios • Intérpretes Judiciales</p>
+ <p id="prev-sheet-code" class="font-code text-code-sm text-light-primary pt-gutter-xs">MENSAJERIA DE</p>
+ </div>
+ <table class="w-full border-collapse border border-light-on-surface">
+ <tbody>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Nombre</th>
+ <td id="prev-nombre" class="p-gutter-md font-body text-body-sm text-light-on-surface"></td>
+ </tr>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Dirección</th>
+ <td id="prev-dir" class="p-gutter-md font-body text-body-sm text-light-on-surface"></td>
+ </tr>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">De</th>
+ <td id="prev-de" class="p-gutter-md font-body text-body-sm text-light-on-surface"></td>
+ </tr>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Fecha</th>
+ <td id="prev-fecha" class="p-gutter-md font-code text-code-sm text-light-on-surface tabular-nums"></td>
+ </tr>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface align-top">Instrucciones</th>
+ <td id="prev-inst" class="p-gutter-md font-body text-body-sm text-light-on-surface leading-relaxed"></td>
+ </tr>
+ <tr class="border-b border-light-on-surface">
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Método de Pago</th>
+ <td class="p-gutter-md font-body text-body-sm text-light-on-surface">
+ <span id="prev-metodo-desglose" class="font-code text-code-sm text-light-on-surface tabular-nums">Efectivo: RD$ 0.00 &bull; Transferencia: RD$ 0.00</span>
+ </td>
+ </tr>
+ <tr>
+ <th class="w-36 p-gutter-md bg-light-surface-container-low border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Total Gastado</th>
+ <td class="p-gutter-md font-code text-code-sm text-light-primary tabular-nums">
+ <span id="prev-total-gastado">Total Gastado: RD$ 0.00</span>
+ </td>
+ </tr>
+ </tbody>
+ </table>
+ <table class="w-full border-collapse border border-light-on-surface">
+ <thead>
+ <tr class="bg-light-surface-container-low border-b border-light-on-surface">
+ <th scope="col" class="p-gutter-sm px-gutter-md border-r border-light-on-surface text-left font-label text-label-sm uppercase text-light-on-surface">Tipo de Impuesto</th>
+ <th scope="col" class="w-24 p-gutter-sm px-gutter-md border-r border-light-on-surface text-center font-label text-label-sm uppercase text-light-on-surface">Método</th>
+ <th scope="col" class="w-20 p-gutter-sm px-gutter-md border-r border-light-on-surface text-center font-label text-label-sm uppercase text-light-on-surface">Cant.</th>
+ <th scope="col" class="w-28 p-gutter-sm px-gutter-md border-r border-light-on-surface text-right font-label text-label-sm uppercase text-light-on-surface">Precio Unit.</th>
+ <th scope="col" class="w-28 p-gutter-sm px-gutter-md text-right font-label text-label-sm uppercase text-light-on-surface">Total</th>
+ </tr>
+ </thead>
+ <tbody id="prev-taxes-tbody"></tbody>
+ <tfoot>
+ <tr class="bg-light-surface-container-low border-t border-light-on-surface">
+ <th scope="row" colspan="4" class="p-gutter-md border-r border-light-on-surface text-left font-label text-label-lg uppercase text-light-on-surface">Total</th>
+ <td id="prev-total" class="p-gutter-md font-code text-code-sm text-right text-light-primary tabular-nums">RD$ 0.00</td>
+ </tr>
+ </tfoot>
+ </table>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-xl pt-gutter-xl">
+ <div class="border-t border-light-on-surface pt-gutter-sm text-center">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Entregado Por</p>
+ </div>
+ <div class="border-t border-light-on-surface pt-gutter-sm text-center">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Recibido Por</p>
+ </div>
+ </div>
+ </div>
+ </section>
+ </main>
+ </div>
+ 
+ <!-- VISTA C: GESTIÓN DE SOLICITANTES -->
+ <div id="view-requesters" class="hidden flex-1 flex flex-col">
+ <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-lg">
+ <div>
+ <h1 class="font-headline text-headline-lg text-light-on-surface">Gestión de Solicitantes</h1>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Directorio de personal autorizado para asignar trámites de mensajería</p>
+ </div>
+ <div class="flex items-center gap-gutter-md shrink-0">
+ <button type="button" onclick="switchView('docs'); openNewDocModal();" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+ <span class="font-label text-label-lg">Nuevo Documento</span>
+ </button>
+ </div>
+ </header>
+ 
+ <main class="flex-1 p-page-margin grid grid-cols-12 gap-section items-start">
+ <section aria-label="Agregar solicitante" class="col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+ <div class="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-md">
+ <h2 id="req-form-title" class="font-headline text-headline-md text-light-on-surface">Agregar Solicitante</h2>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Aparecerá disponible en el selector al registrar nuevos documentos.</p>
+ </div>
+ <form onsubmit="saveRequester(event)" novalidate class="flex flex-col gap-gutter-md">
+ <div id="req-msg" class="hidden px-gutter-md py-gutter-sm rounded font-body text-body-sm" role="status"></div>
+ <input id="req-edit-id" type="hidden" value="">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="req-name" class="font-label text-label-lg text-light-on-surface">Nombre completo *</label>
+ <input id="req-name" type="text" required placeholder="Nombre" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="req-area" class="font-label text-label-lg text-light-on-surface">Área o Cargo</label>
+ <input id="req-area" type="text" placeholder="Área / Cargo" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="req-contact" class="font-label text-label-lg text-light-on-surface">Extensión o Correo</label>
+ <input id="req-contact" type="text" placeholder="Contacto" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer">
+ <span id="req-submit-label" class="font-label text-label-lg">Guardar Solicitante</span>
+ </button>
+ </form>
+ </section>
+ 
+ <section aria-label="Solicitantes registrados" class="col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+ <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+ <h2 id="req-table-title" class="font-headline text-headline-md text-light-on-surface">Solicitantes Registrados</h2>
+ <span class="font-body text-body-sm text-light-on-surface-variant">Directorio compartido</span>
+ </div>
+ <div class="overflow-x-auto">
+ <table class="w-full text-left border-collapse">
+ <thead>
+ <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Nombre</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Área / Cargo</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Trámites</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Estado</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant text-right">Acciones</th>
+ </tr>
+ </thead>
+ <tbody id="req-tbody" class="divide-y divide-light-outline-variant"></tbody>
+ </table>
+ </div>
+ </section>
+ </main>
+ </div>
+ 
+ <!-- VISTA D: USUARIOS DE ACCESO, CATÁLOGO Y EDICIÓN EXCLUSIVA DE ADMINISTRADOR -->
+ <div id="view-users" class="hidden flex-1 flex flex-col">
+ <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-lg flex items-center justify-between gap-gutter-lg">
+ <div>
+ <h1 class="font-headline text-headline-lg text-light-on-surface">Usuarios de Acceso al Sistema</h1>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Control de cuentas autorizadas, catálogos y respaldos de seguridad</p>
+ </div>
+ <div class="flex items-center gap-gutter-md shrink-0">
+ <button type="button" onclick="openBackupPreview()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
+ <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">backup</span>
+ <span class="font-label text-label-lg">Respaldo JSON</span>
+ </button>
+ </div>
+ </header>
+ 
+ <main class="flex-1 p-page-margin grid grid-cols-12 gap-section items-start">
+ <section aria-label="Autorizar nueva persona" class="col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+ <div class="flex flex-col gap-gutter-xs border-b border-light-outline-variant pb-gutter-md">
+ <h2 class="font-headline text-headline-md text-light-on-surface">Autorizar Nueva Persona</h2>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Requiere el código de verificación del administrador para crear accesos.</p>
+ </div>
+ <form onsubmit="addUser(event)" class="flex flex-col gap-gutter-md">
+ <div id="usr-msg" class="hidden px-gutter-md py-gutter-sm rounded font-body text-body-sm" role="status"></div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="usr-fullname" class="font-label text-label-lg text-light-on-surface">Nombre completo *</label>
+ <input id="usr-fullname" type="text" required placeholder="Nombre completo" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="usr-username" class="font-label text-label-lg text-light-on-surface">Usuario *</label>
+ <input id="usr-username" type="text" required placeholder="Usuario" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="usr-role" class="font-label text-label-lg text-light-on-surface">Rol / Perfil</label>
+ <input id="usr-role" type="text" placeholder="Rol / Perfil" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="usr-pass" class="font-label text-label-lg text-light-on-surface">Contraseña *</label>
+ <input id="usr-pass" type="password" required placeholder="••••••••" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="usr-verif" class="font-label text-label-lg text-light-on-surface">Código verificación *</label>
+ <input id="usr-verif" type="password" required placeholder="•••••••••" class="w-full px-gutter-md py-gutter-sm rounded border border-warning bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ </div>
+ <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer">
+ <span class="font-label text-label-lg">Verificar y Agregar Persona</span>
+ </button>
+ </form>
+ </section>
+ 
+ <section aria-label="Cuentas registradas" class="col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden">
+ <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+ <h2 id="usr-table-title" class="font-headline text-headline-md text-light-on-surface">Cuentas Autorizadas</h2>
+ <span class="font-body text-body-sm text-light-on-surface-variant">Acceso con clave individual</span>
+ </div>
+ <div class="overflow-x-auto">
+ <table class="w-full text-left border-collapse">
+ <thead>
+ <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Persona</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Usuario</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant">Estado</th>
+ <th scope="col" class="py-gutter-md px-gutter-lg font-label text-label-sm uppercase text-light-on-surface-variant text-right">Gestión</th>
+ </tr>
+ </thead>
+ <tbody id="usr-tbody" class="divide-y divide-light-outline-variant"></tbody>
+ </table>
+ </div>
+ </section>
+ 
+ <!-- Catálogo de opciones -->
+ <section aria-label="Catálogo de opciones del sistema" class="col-span-12 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+ <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+ <div>
+ <h2 class="font-headline text-headline-md text-light-on-surface">Catálogo de Opciones del Sistema</h2>
+ <p class="font-body text-body-sm text-light-on-surface-variant">Agrega nuevas categorías de trámites o tipos de impuestos usando el código de verificación del administrador.</p>
+ </div>
+ <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">
+ <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
+ <span>Protegido con código</span>
+ </span>
+ </div>
+ <div id="opt-msg" class="hidden px-gutter-md py-gutter-sm rounded font-body text-body-sm" role="status"></div>
+ <div class="grid grid-cols-2 gap-section items-start">
+ <div class="flex flex-col gap-gutter-md">
+ <form onsubmit="addCategoryOption(event)" novalidate class="flex flex-col gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg">
+ <p class="font-label text-label-lg text-light-on-surface">Nueva Categoría de Trámite</p>
+ <div class="grid grid-cols-12 gap-gutter-sm">
+ <input id="opt-cat-name" type="text" required placeholder="Categoría" class="col-span-7 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <input id="opt-cat-verif" type="password" required placeholder="Código verif." class="col-span-5 px-gutter-md py-gutter-sm rounded border border-warning bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg cursor-pointer">Verificar y Agregar Categoría</button>
+ </form>
+ <div id="opt-cats-list" class="flex flex-wrap gap-gutter-xs"></div>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-md">
+ <form onsubmit="addTaxOption(event)" novalidate class="flex flex-col gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg">
+ <p class="font-label text-label-lg text-light-on-surface">Nuevo Tipo de Impuesto</p>
+ <div class="grid grid-cols-12 gap-gutter-sm">
+ <input id="opt-tax-name" type="text" required placeholder="Impuesto" class="col-span-5 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <input id="opt-tax-unit" type="number" min="0" step="50" required placeholder="RD$ Unit." class="col-span-3 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ <input id="opt-tax-verif" type="password" required placeholder="Código verif." class="col-span-4 px-gutter-md py-gutter-sm rounded border border-warning bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg cursor-pointer">Verificar y Agregar Impuesto</button>
+ </form>
+ <div id="opt-taxes-list" class="flex flex-wrap gap-gutter-xs"></div>
+ </div>
+ </div>
+ </section>
+ </main>
+ </div>
+ 
+ </div>
+ </div>
+ 
+ <!-- INSPECTOR LATERAL DE TRÁMITE -->
+ <div id="detail-drawer" class="fixed inset-y-0 right-0 z-40 w-96 bg-light-surface-container-lowest border-l border-light-outline-variant hidden flex-col justify-between p-gutter-xl shadow-xl">
+ <div class="flex flex-col gap-gutter-lg overflow-y-auto">
+ <div class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+ <div>
+ <span id="drawer-code" class="font-code text-code-sm text-light-primary"></span>
+ <h2 id="drawer-title" class="font-headline text-headline-md text-light-on-surface"></h2>
+ <p id="drawer-dest" class="font-body text-body-sm text-light-on-surface-variant"></p>
+ </div>
+ <button type="button" onclick="closeInspector()" aria-label="Cerrar inspector" class="p-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+ </button>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-sm">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Actualizar Estado</p>
+ <div class="grid grid-cols-2 gap-gutter-sm">
+ <button type="button" onclick="updateDocStatus('Enviado')" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-info-container text-on-info-container font-label text-label-lg cursor-pointer">Enviado</button>
+ <button type="button" onclick="updateDocStatus('En espera')" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-warning-container text-on-warning-container font-label text-label-lg cursor-pointer">En espera</button>
+ <button type="button" onclick="updateDocStatus('Recibido')" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg cursor-pointer">Recibido</button>
+ <button type="button" onclick="updateDocStatus('Pausado')" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface font-label text-label-lg cursor-pointer">Pausado</button>
+ <button type="button" onclick="updateDocStatus('Entregado')" class="col-span-2 px-gutter-md py-gutter-sm rounded bg-success text-on-success font-label text-label-lg cursor-pointer">Entregado</button>
+ </div>
+ <div id="drawer-pause-box" class="hidden flex-col gap-gutter-xs p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low">
+ <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Motivo de pausa (en oficina sin enviar)</span>
+ <p id="drawer-pause-reason-display" class="font-body text-body-sm text-light-on-surface"></p>
+ </div>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Constancia y Observación</p>
+ <input id="drawer-delivery-to" type="text" placeholder="" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <input id="drawer-voucher" type="text" placeholder="" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <textarea id="drawer-note" rows="2" placeholder="" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface"></textarea>
+ <button type="button" onclick="saveDeliveryReceipt()" class="w-full px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer">Guardar Constancia / Nota</button>
+ <p id="drawer-saved-msg" class="hidden font-code text-code-sm text-success">Constancia guardada</p>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-lg">
+ <div class="flex items-center justify-between">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Documentos Anexados</p>
+ <span id="drawer-att-count" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">0 archivos</span>
+ </div>
+ <div id="drawer-attachments-list" class="flex flex-col gap-gutter-xs"></div>
+ <label class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-dashed border-light-outline hover:border-light-primary text-light-on-surface font-label text-label-sm cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span>
+ <span>Agregar más anexos</span>
+ <input id="drawer-add-files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt" onchange="addAttachmentsToCurrentDoc(event)" class="hidden">
+ </label>
+ </div>
+ 
+ <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-lg">
+ <div class="flex items-center justify-between">
+ <p class="font-label text-label-sm uppercase text-light-on-surface-variant">Bitácora de Movimientos</p>
+ <span id="drawer-history-count" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">0 eventos</span>
+ </div>
+ <div id="drawer-history-list" class="flex flex-col gap-gutter-sm"></div>
+ </div>
+ </div>
+ <div class="pt-gutter-md border-t border-light-outline-variant">
+ <button type="button" onclick="deleteCurrentDoc()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-error text-light-error hover:bg-light-error-container/30 font-label text-label-lg cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+ <span>Eliminar trámite</span>
+ </button>
+ </div>
+ </div>
+ 
+ <!-- MODAL NUEVO DOCUMENTO -->
+ <div id="new-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 p-gutter-xl">
+ <div class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-xl p-gutter-xl flex flex-col gap-gutter-lg">
+ <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+ <h2 class="font-headline text-headline-md text-light-on-surface">Registrar Nuevo Documento</h2>
+ <button type="button" onclick="closeNewDocModal()" aria-label="Cerrar modal" class="p-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+ </button>
+ </div>
+ <form onsubmit="createDocument(event)" novalidate class="flex flex-col gap-gutter-md">
+ <div id="new-doc-msg" class="hidden px-gutter-md py-gutter-sm rounded font-body text-body-sm" role="status"></div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label id="lbl-new-doc-title" for="new-doc-title" class="font-label text-label-lg text-light-on-surface">Documento / Caso *</label>
+ <input id="new-doc-title" type="text" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label id="lbl-new-doc-dest" for="new-doc-dest" class="font-label text-label-lg text-light-on-surface">Institución / Destino *</label>
+ <input id="new-doc-dest" type="text" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="grid grid-cols-3 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label id="lbl-new-doc-category" for="new-doc-category" class="font-label text-label-lg text-light-on-surface">Categoría</label>
+ <select id="new-doc-category" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface"></select>
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label id="lbl-new-doc-requester" for="new-doc-requester" class="font-label text-label-lg text-light-on-surface">Solicitante</label>
+ <select id="new-doc-requester" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface"></select>
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="new-doc-status" class="font-label text-label-lg text-light-on-surface">Estatus inicial</label>
+ <select id="new-doc-status" onchange="toggleNewDocPauseReason()" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <option value="Enviado">Enviado</option>
+ <option value="En espera">En espera</option>
+ <option value="Recibido">Recibido</option>
+ <option value="Pausado">Pausado</option>
+ </select>
+ </div>
+ </div>
+ <div id="new-doc-pause-wrap" class="hidden flex-col gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md">
+ <label for="new-doc-pause-reason" class="font-label text-label-sm text-light-on-surface">Motivo por el cual está en oficina y aún no se ha enviado *</label>
+ <input id="new-doc-pause-reason" type="text" placeholder="Ej. Pendiente firma del cliente, falta pago de impuesto o espera de anexo..." class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label id="lbl-new-doc-files" for="new-doc-files" class="font-label text-label-lg text-light-on-surface">Anexar documentos</label>
+ <input id="new-doc-files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.txt" class="w-full px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low font-body text-body-sm text-light-on-surface file:mr-gutter-md file:py-1 file:px-gutter-sm file:rounded-sm file:border-0 file:bg-light-secondary-container file:text-light-on-secondary-container file:font-label file:text-label-sm hover:file:bg-light-primary hover:file:text-light-on-primary cursor-pointer">
+ </div>
+ <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+ <input id="new-doc-urgent" type="checkbox" class="rounded-sm border-light-outline text-light-error">
+ <span id="lbl-new-doc-urgent" class="font-label text-label-lg text-light-on-surface">Marcar como trámite urgente</span>
+ </label>
+ <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm">
+ <button type="button" onclick="closeNewDocModal()" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg cursor-pointer">Cancelar</button>
+ <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer">Guardar Trámite</button>
+ </div>
+ </form>
+ </div>
+ </div>
+ 
+ <!-- MODAL EDITAR PLANILLA GUARDADA -->
+ <div id="edit-sheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 p-gutter-xl">
+ <div class="w-full max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-xl p-gutter-xl flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto">
+ <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+ <div>
+ <h2 class="font-headline text-headline-md text-light-on-surface">Modificar Parte Guardado</h2>
+ <p id="edit-sheet-subtitle" class="font-body text-body-sm text-light-on-surface-variant"></p>
+ </div>
+ <button type="button" onclick="closeEditSheetModal()" aria-label="Cerrar modal de edición" class="p-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+ </button>
+ </div>
+ <form onsubmit="saveEditedSheet(event)" class="flex flex-col gap-gutter-md">
+ <input id="edit-sheet-index" type="hidden" value="">
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-nombre" class="font-label text-label-sm text-light-on-surface-variant">Nombre (Destino)</label>
+ <input id="edit-sheet-nombre" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-fecha" class="font-label text-label-sm text-light-on-surface-variant">Fecha</label>
+ <input id="edit-sheet-fecha" type="text" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface">
+ </div>
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-dir" class="font-label text-label-sm text-light-on-surface-variant">Dirección</label>
+ <input id="edit-sheet-dir" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-de" class="font-label text-label-sm text-light-on-surface-variant">De</label>
+ <input id="edit-sheet-de" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-metodo" class="font-label text-label-sm text-light-on-surface-variant">Método de Pago</label>
+ <select id="edit-sheet-metodo" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface">
+ <option value="Efectivo">Efectivo</option>
+ <option value="Transferencia">Transferencia</option>
+ </select>
+ </div>
+ </div>
+ <div id="edit-sheet-taxes-box" class="flex flex-col gap-gutter-xs border border-light-outline-variant rounded-lg p-gutter-md bg-light-surface-container-low"></div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="edit-sheet-inst" class="font-label text-label-sm text-light-on-surface-variant">Instrucciones / Documentos en Ruta</label>
+ <div id="edit-sheet-inst" contenteditable="true" class="min-h-[100px] max-h-[200px] overflow-y-auto px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none"></div>
+ </div>
+ <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+ <button type="button" onclick="closeEditSheetModal()" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant text-light-on-surface font-label text-label-lg cursor-pointer">Cancelar</button>
+ <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer">Guardar Cambios</button>
+ </div>
+ </form>
+ </div>
+ </div>
+ 
+ <!-- MODAL RESPALDO JSON -->
+ <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-light-on-surface/50 p-gutter-xl">
+ <div class="w-full max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-xl p-gutter-xl flex flex-col gap-gutter-md">
+ <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+ <div>
+ <h2 class="font-headline text-headline-md text-light-on-surface">Respaldo y Restauración de Datos</h2>
+ <p id="backup-summary" class="font-body text-body-sm text-light-on-surface-variant">Exporta o restaura datos</p>
+ </div>
+ <button type="button" onclick="closeBackupPreview()" aria-label="Cerrar respaldo" class="p-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+ <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+ </button>
+ </div>
+ <div class="inline-flex items-center gap-gutter-xs p-1 rounded bg-light-surface-container self-start" role="tablist">
+ <button type="button" id="bkp-tab-export" onclick="switchBackupTab('export')" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm cursor-pointer">Exportar Respaldo</button>
+ <button type="button" id="bkp-tab-import" onclick="switchBackupTab('import')" class="px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer">Restaurar Respaldo</button>
+ </div>
+ <div id="bkp-panel-export" class="flex flex-col gap-gutter-md">
+ <textarea id="backup-json-text" rows="8" readonly class="w-full p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low font-code text-code-sm text-light-on-surface"></textarea>
+ <div class="flex items-center justify-between gap-gutter-md">
+ <span id="backup-copy-msg" class="font-code text-code-sm text-success hidden">Respaldo copiado al portapapeles</span>
+ <button type="button" onclick="copyBackupJson()" class="ml-auto px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer">Copiar Respaldo JSON</button>
+ </div>
+ </div>
+ <div id="bkp-panel-import" class="hidden flex-col gap-gutter-md">
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="backup-file-input" class="font-label text-label-sm text-light-on-surface">Cargar archivo .json (opcional)</label>
+ <input id="backup-file-input" type="file" accept=".json,application/json" onchange="handleBackupFile(event)" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low font-body text-body-sm text-light-on-surface">
+ </div>
+ <div class="flex flex-col gap-gutter-xs">
+ <label for="restore-json-text" class="font-label text-label-sm text-light-on-surface">O pega aquí el contenido JSON del respaldo</label>
+ <textarea id="restore-json-text" rows="6" placeholder='{"docs": [...]}' class="w-full p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-light-on-surface"></textarea>
+ </div>
+ <div id="restore-status-msg" class="hidden px-gutter-md py-gutter-sm rounded font-body text-body-sm" role="status"></div>
+ <button type="button" onclick="restoreBackupFromText()" class="w-full px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer">Restaurar Datos en el Sistema</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ 
+ <script>
+ const SUPABASE_URL = 'https://nprqhofyvmiudmhevkrn.supabase.co';
+ const SUPABASE_ANON_KEY = 'sb_publishable_t_rA1f8NIWeBVaH9MrhIsQ_ZpkQgdGD';
+ 
+ const isSupabaseConfigured =
+ SUPABASE_URL.startsWith('https://') &&
+ !SUPABASE_URL.includes('PEGA_AQUI') &&
+ SUPABASE_ANON_KEY.length > 20 &&
+ !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+ 
+ const sb = (isSupabaseConfigured && window.supabase)
+ ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+ : null;
+ 
+ const memStore = {};
+ function storeGet(k) {
+ try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; }
+ }
+ function storeSet(k, v) {
+ memStore[k] = String(v);
+ try { localStorage.setItem(k, String(v)); } catch (e) {}
+ }
+ function storeRemove(k) {
+ delete memStore[k];
+ try { localStorage.removeItem(k); } catch (e) {}
+ }
+ 
+ function escapeHtml(str) {
+ return String(str ?? '')
+ .replace(/&/g, '&amp;')
+ .replace(/</g, '&lt;')
+ .replace(/>/g, '&gt;')
+ .replace(/"/g, '&quot;')
+ .replace(/'/g, '&#39;');
+ }
+ 
+ function sanitizeRichHtml(html) {
+ const container = document.createElement('div');
+ container.innerHTML = html || '';
+ container.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+ container.querySelectorAll('*').forEach(el => {
+ [...el.attributes].forEach(attr => {
+ const name = attr.name.toLowerCase();
+ if (name.startsWith('on') || (name === 'href' && attr.value.trim().toLowerCase().startsWith('javascript:'))) {
+ el.removeAttribute(attr.name);
+ }
+ });
+ });
+ return container.innerHTML;
+ }
+ 
+ const KEYS = {
+ docs: 'pc_mensajeria_v2_docs',
+ sheets: 'pc_mensajeria_v2_sheets',
+ reqs: 'pc_mensajeria_v2_requesters',
+ users: 'pc_mensajeria_v2_users',
+ cats: 'pc_mensajeria_v2_categories',
+ taxes: 'pc_mensajeria_v2_taxes',
+ fieldConfig: 'pc_mensajeria_v2_field_config',
+ session: 'pc_mensajeria_v2_session',
+ locked: 'pc_mensajeria_v2_locked'
+ };
+ 
+ const ADMIN_VERIF_CODE = 'PC123456789';
+ 
+ const DEFAULT_FIELD_CONFIG = {
+ docLabels: {
+ title: 'Documento / Caso *',
+ dest: 'Institución / Destino *',
+ category: 'Categoría',
+ requester: 'Solicitante',
+ files: 'Anexar documentos',
+ urgent: 'Marcar como trámite urgente',
+ receiverPlaceholder: 'Recibido por / Entregado a',
+ voucherPlaceholder: 'Núm. de volante o secretaría',
+ notePlaceholder: 'Observación para la bitácora'
+ },
+ sheetLabels: {
+ nombre: 'Nombre (Destino)',
+ fecha: 'Fecha',
+ dir: 'Dirección',
+ de: 'De',
+ metodo: 'Método de Pago',
+ inst: 'Instrucciones / Documentos en Ruta'
+ },
+ sheetDefaults: {
+ nombre: '',
+ dir: '',
+ de: ''
+ }
+ };
+ 
+ const DEFAULT_USERS = [
+ { username: 'admin', fullname: 'Administrador', role: 'Administrador', password: 'admin', protected: true, active: true }
+ ];
+ 
+ const DEFAULT_REQS = [];
+ const DEFAULT_CATS = [];
+ const DEFAULT_TAXES = [];
+ const DEFAULT_DOCS = [];
+ const DEFAULT_SHEETS = [];
+ 
+ let state = {
+ docs: [],
+ sheets: [],
+ requesters: [],
+ users: [],
+ categories: [],
+ taxes: [],
+ fieldConfig: JSON.parse(JSON.stringify(DEFAULT_FIELD_CONFIG)),
+ activeView: 'docs',
+ activeBucket: 'active',
+ selectedCode: null,
+ activeFinPeriod: 'week'
+ };
+ 
+ function getCurrentSession() {
+ try {
+ return JSON.parse(storeGet(KEYS.session) || '{}');
+ } catch (e) {
+ return {};
+ }
+ }
+ 
+ function isCurrentUserAdmin() {
+ const s = getCurrentSession();
+ const user = String(s.username || '').trim().toLowerCase();
+ const role = String(s.role || '').trim().toLowerCase();
+ return user === 'admin' || role === 'administrador' || role.includes('admin');
+ }
+ 
+ function todayDMY() {
+ const d = new Date();
+ const pad = n => String(n).padStart(2, '0');
+ return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+ }
+ 
+ function nowExactStamp() {
+ const d = new Date();
+ const pad = n => String(n).padStart(2, '0');
+ return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+ }
+ 
+ function toggleNewDocPauseReason() {
+ const st = document.getElementById('new-doc-status')?.value;
+ const wrap = document.getElementById('new-doc-pause-wrap');
+ if (!wrap) return;
+ const isPaused = st === 'Pausado';
+ wrap.classList.toggle('hidden', !isPaused);
+ wrap.classList.toggle('flex', isPaused);
+ }
+ 
+ function nowStamp() {
+ const d = new Date();
+ const pad = n => String(n).padStart(2, '0');
+ return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+ }
+ 
+ function computeElapsedDays(dmyStr, fallbackDays = 0) {
+ const parsed = parseDMY(dmyStr);
+ if (!parsed) return Number(fallbackDays || 0);
+ const now = new Date();
+ const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+ const diff = Math.floor((todayStart - parsed) / 86400000);
+ return diff >= 0 ? diff : Number(fallbackDays || 0);
+ }
+ 
+ function readLocal(key, fallback) {
+ const raw = storeGet(key);
+ if (!raw) {
+ storeSet(key, JSON.stringify(fallback));
+ return JSON.parse(JSON.stringify(fallback));
+ }
+ try { return JSON.parse(raw); } catch (e) { return JSON.parse(JSON.stringify(fallback)); }
+ }
+ 
+ function mergeFieldConfig(raw) {
+ const base = JSON.parse(JSON.stringify(DEFAULT_FIELD_CONFIG));
+ if (!raw || typeof raw !== 'object') return base;
+ return {
+ docLabels: { ...base.docLabels, ...(raw.docLabels || {}) },
+ sheetLabels: { ...base.sheetLabels, ...(raw.sheetLabels || {}) },
+ sheetDefaults: { ...base.sheetDefaults, ...(raw.sheetDefaults || {}) }
+ };
+ }
+ 
+ function updateSyncBadge(status, ok) {
+ const txt = document.getElementById('sync-status-text');
+ const dot = document.getElementById('sync-status-dot');
+ const loginBadge = document.getElementById('db-mode-badge');
+ if (txt) txt.textContent = status;
+ if (dot) dot.className = ok ? 'w-2 h-2 rounded-full bg-success' : 'w-2 h-2 rounded-full bg-warning';
+ if (loginBadge) loginBadge.textContent = sb ? 'Supabase' : 'Local';
+ }
+ 
+ async function refreshAllData() {
+ state.fieldConfig = mergeFieldConfig(readLocal(KEYS.fieldConfig, DEFAULT_FIELD_CONFIG));
+ 
+ if (!sb) {
+ state.docs = readLocal(KEYS.docs, DEFAULT_DOCS);
+ state.sheets = readLocal(KEYS.sheets, DEFAULT_SHEETS);
+ state.requesters = readLocal(KEYS.reqs, DEFAULT_REQS);
+ state.users = readLocal(KEYS.users, DEFAULT_USERS);
+ state.categories = readLocal(KEYS.cats, DEFAULT_CATS);
+ state.taxes = readLocal(KEYS.taxes, DEFAULT_TAXES);
+ updateSyncBadge('Modo Local', false);
+ renderEverything();
+ return;
+ }
+ 
+ updateSyncBadge('Sincronizando...', true);
+ try {
+ const [docsRes, sheetsRes, reqsRes, usersRes, catsRes, taxesRes] = await Promise.all([
+ sb.from('pc_docs').select('*').order('created_at', { ascending: false }),
+ sb.from('pc_sheets').select('*').order('created_at', { ascending: false }),
+ sb.from('pc_requesters').select('*').order('created_at', { ascending: true }),
+ sb.from('pc_users').select('*').order('created_at', { ascending: true }),
+ sb.from('pc_categories').select('*').order('sort_order', { ascending: true }),
+ sb.from('pc_taxes').select('*').order('sort_order', { ascending: true })
+ ]);
+ 
+ if (docsRes.error) throw docsRes.error;
+ 
+ state.docs = (docsRes.data || []).map(r => ({
+ code: r.code,
+ date: r.date,
+ title: r.title,
+ urgent: !!r.urgent,
+ dest: r.dest,
+ category: r.category,
+ requester: r.requester,
+ days: Number(r.days || 0),
+ status: r.status || 'Enviado',
+ bucket: r.bucket || 'active',
+ deliveryTo: r.delivery_to || '',
+ voucher: r.voucher || '',
+ attachments: (() => {
+ if (Array.isArray(r.attachments) && r.attachments.length) return r.attachments;
+ if (Array.isArray(r.history)) {
+ const meta = r.history.find(item => item && item._isAttachmentsMeta && Array.isArray(item.attachments));
+ if (meta) return meta.attachments;
+ }
+ return [];
+ })(),
+ pauseReason: r.pause_reason || r.pauseReason || '',
+ lastStatusAt: r.last_status_at || r.lastStatusAt || '',
+ history: Array.isArray(r.history) ? r.history.filter(item => !item || !item._isAttachmentsMeta) : []
+ }));
+ 
+ state.sheets = (sheetsRes.data || []).map((s, idx) => ({
+ id: s.id,
+ localId: s.id || ('sh_sb_' + idx + '_' + Date.now()),
+ code: s.code,
+ nombre: s.nombre,
+ fecha: s.fecha,
+ dir: s.dir,
+ de: s.de,
+ metodo: s.metodo || 'Efectivo',
+ taxes: s.taxes || {},
+ inst: s.inst || '',
+ author: s.author || '',
+ count: Number(s.doc_count || 0)
+ }));
+ 
+ state.requesters = reqsRes.data || [];
+ state.users = (usersRes.data && usersRes.data.length) ? usersRes.data : DEFAULT_USERS;
+ state.categories = (catsRes.data && catsRes.data.length) ? catsRes.data.map(c => c.name) : [];
+ state.taxes = (taxesRes.data && taxesRes.data.length)
+ ? taxesRes.data.map(t => ({
+ id: t.id,
+ label: t.label,
+ defaultQty: Number(t.default_qty || 0),
+ defaultUnit: Number(t.default_unit || 0)
+ }))
+ : [];
+ 
+ storeSet(KEYS.docs, JSON.stringify(state.docs));
+ storeSet(KEYS.sheets, JSON.stringify(state.sheets));
+ storeSet(KEYS.reqs, JSON.stringify(state.requesters));
+ storeSet(KEYS.users, JSON.stringify(state.users));
+ storeSet(KEYS.cats, JSON.stringify(state.categories));
+ storeSet(KEYS.taxes, JSON.stringify(state.taxes));
+ 
+ updateSyncBadge('Conectado en vivo', true);
+ } catch (err) {
+ console.error('Error sincronizando con Supabase:', err);
+ state.docs = readLocal(KEYS.docs, DEFAULT_DOCS);
+ state.sheets = readLocal(KEYS.sheets, DEFAULT_SHEETS);
+ state.requesters = readLocal(KEYS.reqs, DEFAULT_REQS);
+ state.users = readLocal(KEYS.users, DEFAULT_USERS);
+ state.categories = readLocal(KEYS.cats, DEFAULT_CATS);
+ state.taxes = readLocal(KEYS.taxes, DEFAULT_TAXES);
+ updateSyncBadge('Error de red (Local)', false);
+ }
+ 
+ renderEverything();
+ }
+ 
+ function applyFieldLabelsAndDefaults(applyDefaultsToForm = false) {
+ const cfg = state.fieldConfig;
+ const dLbl = cfg.docLabels;
+ const sLbl = cfg.sheetLabels;
+ const sDef = cfg.sheetDefaults;
+ 
+ const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+ const setLabelFor = (forId, val) => {
+ const el = document.querySelector(`label[for="${forId}"]`);
+ if (el) el.textContent = val;
+ };
+ const setPlaceholder = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+ 
+ setText('lbl-new-doc-title', dLbl.title);
+ setText('lbl-new-doc-dest', dLbl.dest);
+ setText('lbl-new-doc-category', dLbl.category);
+ setText('lbl-new-doc-requester', dLbl.requester);
+ setText('lbl-new-doc-files', dLbl.files);
+ setText('lbl-new-doc-urgent', dLbl.urgent);
+ setPlaceholder('drawer-delivery-to', dLbl.receiverPlaceholder);
+ setPlaceholder('drawer-voucher', dLbl.voucherPlaceholder);
+ setPlaceholder('drawer-note', dLbl.notePlaceholder);
+ 
+ setLabelFor('sheet-nombre', sLbl.nombre);
+ setLabelFor('sheet-fecha', sLbl.fecha);
+ setLabelFor('sheet-dir', sLbl.dir);
+ setLabelFor('sheet-de', sLbl.de);
+ setText('sheet-metodo-label', sLbl.metodo);
+ setLabelFor('sheet-inst-editor', sLbl.inst);
+ 
+ const prevRows = document.querySelectorAll('#a4-print-sheet table:first-of-type tbody tr');
+ if (prevRows[0]?.querySelector('th')) prevRows[0].querySelector('th').textContent = sLbl.nombre.replace(/\s*\(.*?\)\s*/g, '').trim() || 'Nombre';
+ if (prevRows[1]?.querySelector('th')) prevRows[1].querySelector('th').textContent = sLbl.dir;
+ if (prevRows[2]?.querySelector('th')) prevRows[2].querySelector('th').textContent = sLbl.de;
+ if (prevRows[3]?.querySelector('th')) prevRows[3].querySelector('th').textContent = sLbl.fecha;
+ if (prevRows[4]?.querySelector('th')) prevRows[4].querySelector('th').textContent = sLbl.inst.split('/')[0].trim() || 'Instrucciones';
+ if (prevRows[5]?.querySelector('th')) prevRows[5].querySelector('th').textContent = sLbl.metodo;
+ 
+ if (applyDefaultsToForm) {
+ const nEl = document.getElementById('sheet-nombre');
+ const dEl = document.getElementById('sheet-dir');
+ const deEl = document.getElementById('sheet-de');
+ if (nEl) nEl.value = sDef.nombre || '';
+ if (dEl) dEl.value = sDef.dir || '';
+ if (deEl) deEl.value = sDef.de || '';
+ }
+ }
+ 
+ function renderEverything() {
+ applyFieldLabelsAndDefaults(false);
+ syncCategoryOptions();
+ syncRequesterOptions();
+ renderLedger();
+ renderTaxInputs();
+ syncPreview();
+ renderSavedSheets();
+ renderFinancialSummary();
+ renderRequesters();
+ renderUsers();
+ renderCatalogOptions();
+ updateNavCounters();
+ }
+ 
+ function switchView(viewName) {
+ state.activeView = viewName;
+ ['docs', 'sheets', 'requesters', 'users'].forEach(v => {
+ const viewEl = document.getElementById('view-' + v);
+ const btnEl = document.getElementById('nav-btn-' + v);
+ const active = v === viewName;
+ viewEl.classList.toggle('hidden', !active);
+ viewEl.classList.toggle('flex', active);
+ if (btnEl) {
+ btnEl.className = active
+ ? 'w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant cursor-pointer text-left'
+ : 'w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors cursor-pointer text-left';
+ }
+ });
+ }
+ 
+ function showLoginScreen() {
+ document.getElementById('login-view').classList.remove('hidden');
+ document.getElementById('app-shell').classList.add('hidden');
+ document.getElementById('app-shell').classList.remove('flex');
+ }
+ 
+ function showAppScreen(sessionObj) {
+ document.getElementById('login-view').classList.add('hidden');
+ document.getElementById('app-shell').classList.remove('hidden');
+ document.getElementById('app-shell').classList.add('flex');
+ 
+ const name = sessionObj.fullname || sessionObj.username || 'Usuario';
+ const words = name.replace(/^(Lic\.|Licda\.)\s*/i, '').trim().split(/\s+/);
+ const initials = ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase() || 'PC';
+ document.getElementById('sidebar-user-initials').textContent = initials;
+ document.getElementById('sidebar-user-name').textContent = name;
+ document.getElementById('sidebar-user-role').textContent = sessionObj.role || 'Operador';
+ switchView(state.activeView || 'docs');
+ }
+ 
+ function lockSession() {
+ storeRemove(KEYS.session);
+ storeSet(KEYS.locked, '1');
+ closeInspector();
+ showLoginScreen();
+ }
+ 
+ function togglePassword() {
+ const input = document.getElementById('login-pass');
+ const icon = document.getElementById('eye-icon');
+ if (input.type === 'password') {
+ input.type = 'text';
+ icon.textContent = 'visibility_off';
+ } else {
+ input.type = 'password';
+ icon.textContent = 'visibility';
+ }
+ }
+ 
+ function resetLoginForm() {
+ document.getElementById('login-user').value = '';
+ document.getElementById('login-pass').value = '';
+ document.getElementById('login-error').classList.add('hidden');
+ document.getElementById('login-user').focus();
+ }
+ 
+ async function handleLogin(e) {
+ e.preventDefault();
+ const username = document.getElementById('login-user').value.trim().toLowerCase();
+ const pass = document.getElementById('login-pass').value;
+ const err = document.getElementById('login-error');
+ 
+ if (!state.users.length) await refreshAllData();
+ 
+ const found = state.users.find(u => u.username.toLowerCase() === username && u.active !== false);
+ if (!found || (found.password && found.password !== pass)) {
+ err.textContent = 'Usuario o contraseña incorrectos.';
+ err.classList.remove('hidden');
+ return;
+ }
+ 
+ err.classList.add('hidden');
+ storeRemove(KEYS.locked);
+ const sessionData = { username: found.username, fullname: found.fullname, role: found.role };
+ storeSet(KEYS.session, JSON.stringify(sessionData));
+ showAppScreen(sessionData);
+ }
+ 
+ function getEffectiveDays(doc) {
+ return computeElapsedDays(doc.date, doc.days);
+ }
+ 
+ function updateNavCounters() {
+ const activeDocs = state.docs.filter(d => d.bucket !== 'archive');
+ const archiveDocs = state.docs.filter(d => d.bucket === 'archive');
+ document.getElementById('nav-count-docs').textContent = activeDocs.length;
+ document.getElementById('nav-count-sheets').textContent = state.sheets.length;
+ 
+ document.getElementById('tab-count-active').textContent = activeDocs.length;
+ document.getElementById('tab-count-archive').textContent = archiveDocs.length;
+ document.getElementById('tab-count-all').textContent = state.docs.length;
+ 
+ document.getElementById('kpi-enviado').textContent = activeDocs.filter(d => d.status === 'Enviado').length;
+ document.getElementById('kpi-espera').textContent = activeDocs.filter(d => d.status === 'En espera').length;
+ document.getElementById('kpi-recibido').textContent = activeDocs.filter(d => d.status === 'Recibido').length;
+ document.getElementById('kpi-pausado').textContent = activeDocs.filter(d => d.status === 'Pausado').length;
+ document.getElementById('kpi-demora').textContent = activeDocs.filter(d => getEffectiveDays(d) >= 2).length;
+ }
+ 
+ function syncCategoryOptions() {
+ const cats = state.categories;
+ const filterEl = document.getElementById('category-filter');
+ const modalEl = document.getElementById('new-doc-category');
+ filterEl.innerHTML = '<option value="Todos">Categoría: Todas</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+ modalEl.innerHTML = cats.length
+ ? cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')
+ : '<option value="General">General</option>';
+ }
+ 
+ function syncRequesterOptions() {
+ const activeReqs = state.requesters.filter(r => r.active !== false);
+ const filterEl = document.getElementById('requester-filter');
+ const modalEl = document.getElementById('new-doc-requester');
+ filterEl.innerHTML = '<option value="Todos">Solicitante: Todos</option>' + activeReqs.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`).join('');
+ modalEl.innerHTML = activeReqs.length
+ ? activeReqs.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`).join('')
+ : '<option value="">Sin solicitantes</option>';
+ }
+ 
+ function statusBadgeHtml(status) {
+ if (status === 'Enviado') return '<span class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-info"></span><span>Enviado</span></span>';
+ if (status === 'En espera') return '<span class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span><span>En espera</span></span>';
+ if (status === 'Recibido') return '<span class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span><span>Recibido</span></span>';
+ if (status === 'Pausado') return '<span class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface font-label text-label-sm border border-light-outline-variant"><span class="w-1.5 h-1.5 rounded-full bg-light-on-surface-variant"></span><span>Pausado</span></span>';
+ return '<span class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success"></span><span>Entregado</span></span>';
+ }
+ 
+ function waitBadgeHtml(days) {
+ if (days >= 3) return `<span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm tabular-nums"><span class="material-symbols-outlined text-label-sm">warning</span><span>${days} días</span></span>`;
+ if (days === 2) return `<span class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums"><span class="material-symbols-outlined text-label-sm">schedule</span><span>${days} días</span></span>`;
+ if (days === 1) return '<span class="font-code text-code-sm text-light-on-surface-variant tabular-nums">1 día</span>';
+ return '<span class="font-code text-code-sm text-light-on-surface-variant tabular-nums">Hoy</span>';
+ }
+ 
+ function formatFileSize(bytes) {
+ if (!bytes) return '0 KB';
+ if (bytes < 1024) return bytes + ' B';
+ if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+ return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+ }
+ 
+ function readFilesAsAttachments(fileList) {
+ const files = Array.from(fileList || []);
+ return Promise.all(files.map(file => new Promise((resolve, reject) => {
+ if (file.size > 1800000) {
+ reject(new Error(`El archivo "${file.name}" supera el límite de 1.8 MB.`));
+ return;
+ }
+ const reader = new FileReader();
+ reader.onload = () => resolve({
+ id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+ name: file.name,
+ type: file.type || 'application/octet-stream',
+ size: file.size,
+ dataUrl: reader.result
+ });
+ reader.onerror = () => reject(new Error(`No se pudo leer "${file.name}".`));
+ reader.readAsDataURL(file);
+ })));
+ }
+ 
+ function downloadAttachment(docCode, attId) {
+ const doc = state.docs.find(d => d.code === docCode);
+ const att = doc?.attachments?.find(a => a.id === attId);
+ if (!att || !att.dataUrl) return;
+ const link = document.createElement('a');
+ link.href = att.dataUrl;
+ link.download = att.name;
+ document.body.appendChild(link);
+ link.click();
+ document.body.removeChild(link);
+ }
+ 
+ function renderDrawerAttachments(doc) {
+ const list = Array.isArray(doc.attachments) ? doc.attachments : [];
+ document.getElementById('drawer-att-count').textContent = `${list.length} ${list.length === 1 ? 'archivo' : 'archivos'}`;
+ const container = document.getElementById('drawer-attachments-list');
+ if (!list.length) {
+ container.innerHTML = '<p class="font-body text-body-sm text-light-on-surface-variant">Sin archivos anexados.</p>';
+ return;
+ }
+ container.innerHTML = list.map(att => `
+ <div class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+ <div class="min-w-0 flex-1">
+ <p class="font-body text-body-sm text-light-on-surface truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</p>
+ <p class="font-code text-code-sm text-light-on-surface-variant tabular-nums">${formatFileSize(att.size)}</p>
+ </div>
+ <button type="button" onclick="event.stopPropagation(); downloadAttachment('${escapeHtml(doc.code)}', '${escapeHtml(att.id)}')" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:border-light-primary font-label text-label-sm shrink-0 cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+ <span>Descargar</span>
+ </button>
+ </div>
+ `).join('');
+ }
+ 
+ async function addAttachmentsToCurrentDoc(e) {
+ if (!state.selectedCode) return;
+ const doc = state.docs.find(d => d.code === state.selectedCode);
+ if (!doc) return;
+ try {
+ const added = await readFilesAsAttachments(e.target.files);
+ if (!added.length) return;
+ doc.attachments = [...(doc.attachments || []), ...added];
+ if (!Array.isArray(doc.history)) doc.history = [];
+ doc.history.push({
+ timestamp: nowStamp(),
+ status: doc.status,
+ note: `Anexado: ${added.map(a => a.name).join(', ')}`,
+ by: doc.requester || 'Operador'
+ });
+ await persistDoc(doc);
+ renderDrawerAttachments(doc);
+ renderDrawerHistory(doc);
+ renderLedger();
+ const msg = document.getElementById('drawer-saved-msg');
+ msg.textContent = 'Anexo guardado';
+ msg.classList.remove('hidden');
+ } catch (err) {
+ const msg = document.getElementById('drawer-saved-msg');
+ msg.textContent = err.message || 'Error al adjuntar archivo';
+ msg.classList.remove('hidden');
+ } finally {
+ e.target.value = '';
+ }
+ }
+ 
+ function renderLedger() {
+ const tbody = document.getElementById('ledger-tbody');
+ tbody.innerHTML = state.docs.map(d => {
+ const effDays = getEffectiveDays(d);
+ const searchBlob = `${d.code} ${d.date} ${d.title} ${d.dest} ${d.category} ${d.requester} ${d.status}`.toLowerCase();
+ return `
+ <tr data-bucket="${escapeHtml(d.bucket)}" data-category="${escapeHtml(d.category)}" data-requester="${escapeHtml(d.requester)}" data-status="${escapeHtml(d.status)}" data-days="${effDays}" data-search="${escapeHtml(searchBlob)}" onclick="openInspector('${escapeHtml(d.code)}')" class="hover:bg-light-surface-container-low transition-colors cursor-pointer">
+ <td class="py-gutter-md px-gutter-lg whitespace-nowrap">
+ <p class="font-code text-code-sm text-light-on-surface tabular-nums">${escapeHtml(d.code)}</p>
+ <p class="font-code text-code-sm text-light-on-surface-variant tabular-nums">${escapeHtml(d.date)}</p>
+ </td>
+ <td class="py-gutter-md px-gutter-lg">
+ <div class="flex items-center gap-gutter-sm">
+ <span class="font-title text-title-md text-light-on-surface">${escapeHtml(d.title)}</span>
+ ${d.urgent ? '<span class="inline-flex items-center px-gutter-xs py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">Urgente</span>' : ''}
+ ${(d.attachments && d.attachments.length) ? `<span class="inline-flex items-center gap-0.5 px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-code text-code-sm tabular-nums"><span class="material-symbols-outlined text-label-sm">attach_file</span><span>${d.attachments.length}</span></span>` : ''}
+ </div>
+ <p class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(d.dest)}</p>
+ ${d.status === 'Pausado' && d.pauseReason ? `<p class="font-body text-body-sm text-light-on-surface-variant mt-0.5"><span class="font-label text-label-sm uppercase">Motivo pausa:</span> ${escapeHtml(d.pauseReason)}</p>` : ''}${d.lastStatusAt ? `<p class="font-code text-code-sm text-light-on-surface-variant mt-0.5 tabular-nums">Actualizado: ${escapeHtml(d.lastStatusAt)}</p>` : ''}
+ </td>
+ <td class="py-gutter-md px-gutter-lg">
+ <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">${escapeHtml(d.category)}</span>
+ </td>
+ <td class="py-gutter-md px-gutter-lg">
+ <p class="font-body text-body-sm text-light-on-surface">${escapeHtml(d.requester)}</p>
+ </td>
+ <td class="py-gutter-md px-gutter-lg whitespace-nowrap">${waitBadgeHtml(effDays)}</td>
+ <td class="py-gutter-md px-gutter-lg whitespace-nowrap">${statusBadgeHtml(d.status)}</td>
+ <td class="py-gutter-md px-gutter-lg text-right">
+ <button type="button" aria-label="Abrir detalle ${escapeHtml(d.code)}" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-primary hover:border-light-primary">
+ <span class="material-symbols-outlined text-title-md">chevron_right</span>
+ </button>
+ </td>
+ </tr>
+ `;
+ }).join('');
+ applyFilters();
+ updateNavCounters();
+ }
+ 
+ function renderDrawerHistory(doc) {
+ const history = Array.isArray(doc.history) ? doc.history : [];
+ document.getElementById('drawer-history-count').textContent = `${history.length} ${history.length === 1 ? 'evento' : 'eventos'}`;
+ document.getElementById('drawer-history-list').innerHTML = [...history].reverse().map(ev => `
+ <div class="p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-1">
+ <div class="flex items-center justify-between gap-gutter-sm">
+ <span class="font-label text-label-sm text-light-primary">${escapeHtml(ev.status)}</span>
+ <span class="font-code text-code-sm text-light-on-surface-variant tabular-nums">${escapeHtml(ev.timestamp)}</span>
+ </div>
+ ${ev.note ? `<p class="font-body text-body-sm text-light-on-surface">${escapeHtml(ev.note)}</p>` : ''}
+ ${ev.by ? `<p class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(ev.by)}</p>` : ''}
+ </div>
+ `).join('');
+ }
+ 
+ function openInspector(code) {
+ const doc = state.docs.find(d => d.code === code);
+ if (!doc) return;
+ state.selectedCode = code;
+ document.getElementById('drawer-code').textContent = doc.code;
+ document.getElementById('drawer-title').textContent = doc.title;
+ document.getElementById('drawer-dest').textContent = doc.dest;
+ document.getElementById('drawer-delivery-to').value = doc.deliveryTo || '';
+ document.getElementById('drawer-voucher').value = doc.voucher || '';
+ document.getElementById('drawer-note').value = '';
+ document.getElementById('drawer-saved-msg').classList.add('hidden');
+ const pauseBox = document.getElementById('drawer-pause-box');
+ const pauseDisp = document.getElementById('drawer-pause-reason-display');
+ if (pauseBox && pauseDisp) {
+ const showPause = (doc.status === 'Pausado') || !!doc.pauseReason;
+ pauseBox.classList.toggle('hidden', !showPause);
+ pauseBox.classList.toggle('flex', showPause);
+ pauseDisp.textContent = doc.pauseReason || (doc.status === 'Pausado' ? 'Sin motivo registrado aún (escribe el motivo y guarda o cambia estado)' : '');
+ }
+ renderDrawerAttachments(doc);
+ renderDrawerHistory(doc);
+ const drawer = document.getElementById('detail-drawer');
+ drawer.classList.remove('hidden');
+ drawer.classList.add('flex');
+ }
+ 
+ function closeInspector() {
+ const drawer = document.getElementById('detail-drawer');
+ drawer.classList.add('hidden');
+ drawer.classList.remove('flex');
+ }
+ 
+ async function deleteCurrentDoc() {
+ const code = state.selectedCode;
+ if (!code) return;
+ const doc = state.docs.find(d => d.code === code);
+ if (!doc) return;
+ const confirmed = window.confirm(`¿Seguro que deseas eliminar el trámite ${code} (${doc.title})? Esta acción no se puede deshacer.`);
+ if (!confirmed) return;
+ 
+ if (sb) {
+ const { error } = await sb.from('pc_docs').delete().eq('code', code);
+ if (error) {
+ console.error('Error eliminando trámite en Supabase:', error);
+ window.alert('No se pudo eliminar el trámite. Verifica tu conexión o los permisos de la base de datos e inténtalo nuevamente.');
+ return;
+ }
+ }
+ 
+ state.docs = state.docs.filter(d => d.code !== code);
+ storeSet(KEYS.docs, JSON.stringify(state.docs));
+ state.selectedCode = null;
+ closeInspector();
+ renderLedger();
+ window.alert(`El trámite ${code} fue eliminado correctamente.`);
+ }
+ 
+ async function persistDoc(doc) {
+ storeSet(KEYS.docs, JSON.stringify(state.docs));
+ if (sb) {
+ const safeHistory = Array.isArray(doc.history) ? [...doc.history] : [];
+ const filteredHistory = safeHistory.filter(item => !item || !item._isAttachmentsMeta);
+ if (Array.isArray(doc.attachments) && doc.attachments.length > 0) {
+ filteredHistory.push({
+ _isAttachmentsMeta: true,
+ timestamp: nowStamp(),
+ status: doc.status,
+ note: 'Anexos del documento',
+ by: doc.requester || 'Sistema',
+ attachments: doc.attachments
+ });
+ }
+ const payload = {
+ code: doc.code,
+ date: doc.date,
+ title: doc.title,
+ urgent: doc.urgent,
+ dest: doc.dest,
+ category: doc.category,
+ requester: doc.requester,
+ days: getEffectiveDays(doc),
+ status: doc.status,
+ bucket: doc.bucket,
+ delivery_to: doc.deliveryTo || '',
+ voucher: doc.voucher || '',
+ history: filteredHistory
+ };
+ const { error } = await sb.from('pc_docs').upsert(payload);
+ if (error) console.error('Error guardando trámite en Supabase:', error);
+ }
+ }
+ 
+ async function updateDocStatus(newStatus) {
+ if (!state.selectedCode) return;
+ const doc = state.docs.find(d => d.code === state.selectedCode);
+ if (!doc) return;
+ const note = document.getElementById('drawer-note').value.trim();
+ const receiver = document.getElementById('drawer-delivery-to').value.trim();
+ const prevStatus = doc.status || 'Enviado';
+ const stamp = nowExactStamp();
+ 
+ if (newStatus === 'Pausado') {
+ const reason = note || doc.pauseReason || '';
+ if (!reason) {
+ const msg = document.getElementById('drawer-saved-msg');
+ msg.className = 'font-code text-code-sm text-light-error';
+ msg.textContent = 'Escribe en la observación el motivo por el cual está en oficina sin enviar.';
+ msg.classList.remove('hidden');
+ document.getElementById('drawer-note').focus();
+ return;
+ }
+ doc.pauseReason = reason;
+ } else if (prevStatus === 'Pausado') {
+ doc.pauseReason = '';
+ }
+ 
+ doc.status = newStatus;
+ doc.bucket = newStatus === 'Entregado' ? 'archive' : 'active';
+ doc.lastStatusAt = stamp;
+ if (!Array.isArray(doc.history)) doc.history = [];
+ 
+ const detailParts = [`Estatus cambiado de "${prevStatus}" a "${newStatus}" el ${stamp}`];
+ if (newStatus === 'Pausado' && doc.pauseReason) {
+ detailParts.push(`Motivo en oficina: ${doc.pauseReason}`);
+ } else if (note) {
+ detailParts.push(`Detalle: ${note}`);
+ }
+ 
+ doc.history.push({
+ timestamp: stamp,
+ status: newStatus,
+ note: detailParts.join(' • '),
+ by: receiver || getCurrentSession().fullname || doc.requester
+ });
+ document.getElementById('drawer-note').value = '';
+ await persistDoc(doc);
+ renderLedger();
+ renderDrawerHistory(doc);
+ const pauseBox = document.getElementById('drawer-pause-box');
+ const pauseDisp = document.getElementById('drawer-pause-reason-display');
+ if (pauseBox && pauseDisp) {
+ const showPause = newStatus === 'Pausado' || !!doc.pauseReason;
+ pauseBox.classList.toggle('hidden', !showPause);
+ pauseBox.classList.toggle('flex', showPause);
+ pauseDisp.textContent = doc.pauseReason || '';
+ }
+ const msg = document.getElementById('drawer-saved-msg');
+ msg.className = 'font-code text-code-sm text-success';
+ msg.textContent = `Estado: ${newStatus} (${stamp})`;
+ msg.classList.remove('hidden');
+ }
+ 
+ async function saveDeliveryReceipt() {
+ if (!state.selectedCode) return;
+ const doc = state.docs.find(d => d.code === state.selectedCode);
+ if (!doc) return;
+ doc.deliveryTo = document.getElementById('drawer-delivery-to').value.trim();
+ doc.voucher = document.getElementById('drawer-voucher').value.trim();
+ const note = document.getElementById('drawer-note').value.trim();
+ if (!Array.isArray(doc.history)) doc.history = [];
+ if (note || doc.deliveryTo || doc.voucher) {
+ doc.history.push({
+ timestamp: nowStamp(),
+ status: doc.status,
+ note: [note, doc.voucher].filter(Boolean).join(' • '),
+ by: doc.deliveryTo || doc.requester
+ });
+ }
+ document.getElementById('drawer-note').value = '';
+ await persistDoc(doc);
+ renderDrawerHistory(doc);
+ const msg = document.getElementById('drawer-saved-msg');
+ msg.textContent = 'Constancia guardada';
+ msg.classList.remove('hidden');
+ }
+ 
+ function openNewDocModal() {
+ const modal = document.getElementById('new-doc-modal');
+ modal.classList.remove('hidden');
+ modal.classList.add('flex');
+ }
+ 
+ function closeNewDocModal() {
+ const modal = document.getElementById('new-doc-modal');
+ modal.classList.add('hidden');
+ modal.classList.remove('flex');
+ }
+ 
+ async function createDocument(e) {
+ e.preventDefault();
+ const title = document.getElementById('new-doc-title').value.trim();
+ const dest = document.getElementById('new-doc-dest').value.trim();
+ const msg = document.getElementById('new-doc-msg');
+ if (!title || !dest) {
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm';
+ msg.textContent = 'Completa los campos obligatorios.';
+ msg.classList.remove('hidden');
+ return;
+ }
+ msg.classList.add('hidden');
+ const maxNum = state.docs.reduce((m, d) => {
+ const n = parseInt((d.code || '').replace(/\D/g, ''), 10);
+ return isNaN(n) ? m : Math.max(m, n);
+ }, 2400);
+ const reqName = document.getElementById('new-doc-requester').value;
+ let attachedFiles = [];
+ try {
+ attachedFiles = await readFilesAsAttachments(document.getElementById('new-doc-files').files);
+ } catch (err) {
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm';
+ msg.textContent = err.message;
+ msg.classList.remove('hidden');
+ return;
+ }
+ const chosenStatus = document.getElementById('new-doc-status')?.value || 'Enviado';
+ const pauseReasonInput = document.getElementById('new-doc-pause-reason')?.value.trim() || '';
+ if (chosenStatus === 'Pausado' && !pauseReasonInput) {
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm';
+ msg.textContent = 'Indica el motivo por el cual el trámite está pausado en oficina y aún no se ha enviado.';
+ msg.classList.remove('hidden');
+ document.getElementById('new-doc-pause-reason')?.focus();
+ return;
+ }
+ const createdStamp = nowExactStamp();
+ const historyNoteParts = [
+ chosenStatus === 'Pausado'
+ ? `Registrado como Pausado (en oficina sin enviar) el ${createdStamp} • Motivo: ${pauseReasonInput}`
+ : `Registrado con estatus "${chosenStatus}" el ${createdStamp}`
+ ];
+ if (attachedFiles.length) {
+ historyNoteParts.push(`Anexos: ${attachedFiles.map(a => a.name).join(', ')}`);
+ }
+ const newDoc = {
+ code: `PC-${maxNum + 1}`,
+ date: todayDMY(),
+ title,
+ dest,
+ category: document.getElementById('new-doc-category').value,
+ requester: reqName,
+ urgent: document.getElementById('new-doc-urgent').checked,
+ days: 0,
+ status: chosenStatus,
+ bucket: chosenStatus === 'Entregado' ? 'archive' : 'active',
+ pauseReason: chosenStatus === 'Pausado' ? pauseReasonInput : '',
+ lastStatusAt: createdStamp,
+ deliveryTo: '',
+ voucher: '',
+ attachments: attachedFiles,
+ history: [{
+ timestamp: createdStamp,
+ status: chosenStatus,
+ note: historyNoteParts.join(' • '),
+ by: getCurrentSession().fullname || reqName
+ }]
+ };
+ state.docs.unshift(newDoc);
+ await persistDoc(newDoc);
+ e.target.reset();
+ toggleNewDocPauseReason();
+ closeNewDocModal();
+ renderLedger();
+ }
+ 
+ function setBucketTab(bucket) {
+ state.activeBucket = bucket;
+ const map = { active: 'tab-activos', archive: 'tab-entregados', all: 'tab-todos' };
+ ['tab-activos', 'tab-entregados', 'tab-todos'].forEach(id => {
+ const el = document.getElementById(id);
+ const isSelected = id === map[bucket];
+ el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+ el.className = isSelected
+ ? 'inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant cursor-pointer'
+ : 'inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface cursor-pointer';
+ });
+ applyFilters();
+ }
+ 
+ function quickFilterStatus(status) {
+ document.getElementById('status-filter').value = status;
+ applyFilters();
+ }
+ 
+ function toggleDelayFilter() {
+ const cb = document.getElementById('delay-only-checkbox');
+ cb.checked = !cb.checked;
+ applyFilters();
+ }
+ 
+ function applyFilters() {
+ const search = document.getElementById('search-input').value.toLowerCase();
+ const requester = document.getElementById('requester-filter').value;
+ const category = document.getElementById('category-filter').value;
+ const status = document.getElementById('status-filter').value;
+ const delayOnly = document.getElementById('delay-only-checkbox').checked;
+ const rows = document.querySelectorAll('#ledger-tbody tr');
+ let visible = 0;
+ rows.forEach(row => {
+ const text = row.dataset.search || row.textContent.toLowerCase();
+ const matchBucket = state.activeBucket === 'all' || row.dataset.bucket === state.activeBucket;
+ const matchSearch = !search || text.includes(search);
+ const matchReq = requester === 'Todos' || row.dataset.requester === requester;
+ const matchCat = category === 'Todos' || row.dataset.category === category;
+ const matchStatus = status === 'Todos' || row.dataset.status === status;
+ const matchDelay = !delayOnly || Number(row.dataset.days) >= 2;
+ const show = matchBucket && matchSearch && matchReq && matchCat && matchStatus && matchDelay;
+ row.style.display = show ? '' : 'none';
+ if (show) visible++;
+ });
+ document.getElementById('table-summary').textContent = `Mostrando ${visible} de ${rows.length} trámites`;
+ }
+ 
+ function resetFilters() {
+ document.getElementById('search-input').value = '';
+ document.getElementById('requester-filter').value = 'Todos';
+ document.getElementById('category-filter').value = 'Todos';
+ document.getElementById('status-filter').value = 'Todos';
+ document.getElementById('delay-only-checkbox').checked = false;
+ applyFilters();
+ }
+ 
+ function formatRD(amount) {
+ return 'RD$ ' + Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+ }
+ 
+ function applyRichFormat(command, value = null) {
+ const editor = document.getElementById('sheet-inst-editor');
+ editor.focus();
+ try {
+ document.execCommand('styleWithCSS', false, true);
+ } catch (e) {}
+ document.execCommand(command, false, value);
+ syncPreview();
+ }
+ 
+ function clearRichFormat() {
+ const editor = document.getElementById('sheet-inst-editor');
+ editor.focus();
+ document.execCommand('removeFormat', false, null);
+ syncPreview();
+ }
+ 
+ function printOnlySheet() {
+ syncPreview();
+ window.print();
+ }
+ 
+ function clearSheetForm() {
+ const sDef = state.fieldConfig.sheetDefaults;
+ document.getElementById('sheet-nombre').value = sDef.nombre || '';
+ document.getElementById('sheet-fecha').value = todayDMY();
+ document.getElementById('sheet-dir').value = sDef.dir || '';
+ document.getElementById('sheet-de').value = sDef.de || '';
+ document.getElementById('sheet-inst-editor').innerHTML = '';
+ state.taxes.forEach(t => {
+ const qEl = document.getElementById('tax-qty-' + t.id);
+ const mEl = document.getElementById('tax-method-' + t.id);
+ if (qEl) qEl.value = 0;
+ if (mEl) mEl.value = 'Efectivo';
+ });
+ syncPreview();
+ document.getElementById('sheet-status-msg').textContent = 'Formulario limpio';
+ }
+ 
+ function renderTaxInputs() {
+ const container = document.getElementById('form-taxes-rows');
+ if (!state.taxes.length) {
+ container.innerHTML = '<p class="py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Sin impuestos configurados.</p>';
+ return;
+ }
+ container.innerHTML = state.taxes.map(t => `
+ <div class="grid grid-cols-12 gap-gutter-xs items-center">
+ <label for="tax-qty-${escapeHtml(t.id)}" class="col-span-4 font-body text-body-sm text-light-on-surface truncate">${escapeHtml(t.label)}</label>
+ <select id="tax-method-${escapeHtml(t.id)}" aria-label="Método de pago ${escapeHtml(t.label)}" onchange="syncPreview()" class="col-span-2 px-1 py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-[11px] text-light-on-surface">
+ <option value="Efectivo">Efectivo</option>
+ <option value="Transferencia">Transf.</option>
+ </select>
+ <input id="tax-qty-${escapeHtml(t.id)}" type="number" min="0" step="1" value="${t.defaultQty}" oninput="syncPreview()" class="col-span-2 px-gutter-xs py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-center text-light-on-surface tabular-nums" />
+ <input id="tax-unit-${escapeHtml(t.id)}" type="number" min="0" step="50" value="${t.defaultUnit}" oninput="syncPreview()" class="col-span-2 px-gutter-xs py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-right text-light-on-surface tabular-nums" />
+ <span id="form-row-total-${escapeHtml(t.id)}" class="col-span-2 font-code text-code-sm text-right text-light-on-surface tabular-nums">${t.defaultQty * t.defaultUnit}</span>
+ </div>
+ `).join('');
+ }
+ 
+ function getCurrentTaxes() {
+ const taxes = {};
+ let grandTotal = 0;
+ let efectivoTotal = 0;
+ let transferenciaTotal = 0;
+ state.taxes.forEach(t => {
+ const qtyEl = document.getElementById('tax-qty-' + t.id);
+ const unitEl = document.getElementById('tax-unit-' + t.id);
+ const methodEl = document.getElementById('tax-method-' + t.id);
+ const qty = qtyEl ? Math.max(0, parseInt(qtyEl.value, 10) || 0) : 0;
+ const unit = unitEl ? Math.max(0, parseFloat(unitEl.value) || 0) : 0;
+ const method = methodEl?.value === 'Transferencia' ? 'Transferencia' : 'Efectivo';
+ const rowTotal = qty * unit;
+ taxes[t.id] = { qty, unit, method, rowTotal, label: t.label };
+ grandTotal += rowTotal;
+ if (method === 'Transferencia') {
+ transferenciaTotal += rowTotal;
+ } else {
+ efectivoTotal += rowTotal;
+ }
+ });
+ return { taxes, grandTotal, efectivoTotal, transferenciaTotal };
+ }
+ 
+ function syncPreview() {
+ document.getElementById('prev-nombre').textContent = document.getElementById('sheet-nombre').value;
+ document.getElementById('prev-dir').textContent = document.getElementById('sheet-dir').value;
+ document.getElementById('prev-de').textContent = document.getElementById('sheet-de').value;
+ const fecha = document.getElementById('sheet-fecha').value;
+ document.getElementById('prev-fecha').textContent = fecha;
+ document.getElementById('prev-sheet-code').textContent = 'MENSAJERIA DE ' + fecha;
+ 
+ const editorEl = document.getElementById('sheet-inst-editor');
+ const cleanHtml = sanitizeRichHtml(editorEl.innerHTML);
+ document.getElementById('prev-inst').innerHTML = cleanHtml;
+ 
+ const { taxes, grandTotal, efectivoTotal, transferenciaTotal } = getCurrentTaxes();
+ const desgloseText = `Efectivo: ${formatRD(efectivoTotal)} • Transferencia: ${formatRD(transferenciaTotal)}`;
+ const totalGastadoText = `Total Gastado: ${formatRD(efectivoTotal + transferenciaTotal)}`;
+
+ const formDesgloseEl = document.getElementById('form-metodo-desglose');
+ if (formDesgloseEl) formDesgloseEl.textContent = desgloseText;
+
+ const formTotalGastadoEl = document.getElementById('form-total-gastado');
+ if (formTotalGastadoEl) formTotalGastadoEl.textContent = totalGastadoText;
+
+ const prevDesgloseEl = document.getElementById('prev-metodo-desglose');
+ if (prevDesgloseEl) prevDesgloseEl.textContent = desgloseText;
+
+ const prevTotalGastadoEl = document.getElementById('prev-total-gastado');
+ if (prevTotalGastadoEl) prevTotalGastadoEl.textContent = totalGastadoText;
+
+ const activeRows = [];
+ state.taxes.forEach(t => {
+ const item = taxes[t.id];
+ const rowSpan = document.getElementById('form-row-total-' + t.id);
+ if (rowSpan) rowSpan.textContent = item.rowTotal.toLocaleString('en-US');
+ if (item.qty > 0) {
+ activeRows.push(`
+ <tr class="border-b border-light-outline-variant">
+ <td class="p-gutter-sm px-gutter-md border-r border-light-on-surface font-body text-body-sm text-light-on-surface">${escapeHtml(item.label)}</td>
+ <td class="p-gutter-sm px-gutter-md border-r border-light-on-surface font-label text-label-sm text-center text-light-on-surface">${escapeHtml(item.method)}</td>
+ <td class="p-gutter-sm px-gutter-md border-r border-light-on-surface font-code text-code-sm text-center text-light-on-surface tabular-nums">${item.qty}</td>
+ <td class="p-gutter-sm px-gutter-md border-r border-light-on-surface font-code text-code-sm text-right text-light-on-surface tabular-nums">${formatRD(item.unit)}</td>
+ <td class="p-gutter-sm px-gutter-md font-code text-code-sm text-right text-light-on-surface tabular-nums">${formatRD(item.rowTotal)}</td>
+ </tr>
+ `);
+ }
+ });
+ 
+ document.getElementById('prev-taxes-tbody').innerHTML = activeRows.length > 0
+ ? activeRows.join('')
+ : '<tr><td colspan="5" class="p-gutter-md text-center font-body text-body-sm text-light-on-surface-variant">Sin documentos de impuestos agregados</td></tr>';
+ 
+ const formattedTotal = formatRD(grandTotal);
+ document.getElementById('form-total').textContent = formattedTotal;
+ document.getElementById('prev-total').textContent = formattedTotal;
+ }
+ 
+ function loadActiveDocsIntoSheet() {
+ const active = state.docs.filter(d => d.bucket !== 'archive');
+ if (active.length === 0) {
+ document.getElementById('sheet-status-msg').textContent = 'No hay trámites activos registrados';
+ return;
+ }
+ const htmlLines = active.map((d, i) => `<div>${i + 1}. <b>[${escapeHtml(d.code)}]</b> ${escapeHtml(d.title)} <span style="color:#434655">(${escapeHtml(d.dest)})</span></div>`);
+ document.getElementById('sheet-inst-editor').innerHTML = htmlLines.join('');
+ syncPreview();
+ document.getElementById('sheet-status-msg').textContent = `${active.length} trámites activos cargados`;
+ }
+ 
+ async function saveCurrentSheet() {
+ const fecha = document.getElementById('sheet-fecha').value.trim() || todayDMY();
+ const editorEl = document.getElementById('sheet-inst-editor');
+ const instHtml = sanitizeRichHtml(editorEl.innerHTML);
+ const plainLines = (editorEl.innerText || '').split('\n').map(l => l.trim()).filter(Boolean);
+ const linesCount = plainLines.length;
+ const { taxes, efectivoTotal, transferenciaTotal } = getCurrentTaxes();
+ const storedTaxes = {};
+ state.taxes.forEach(t => {
+ storedTaxes[t.id] = { qty: taxes[t.id].qty, unit: taxes[t.id].unit, method: taxes[t.id].method };
+ });
+ const metodoResumen = transferenciaTotal > 0 && efectivoTotal === 0
+ ? 'Transferencia'
+ : (transferenciaTotal > 0 && efectivoTotal > 0 ? 'Mixto' : 'Efectivo');
+ const currentSession = getCurrentSession();
+ const entry = {
+ localId: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+ code: 'MENSAJERIA DE ' + fecha,
+ nombre: document.getElementById('sheet-nombre').value.trim(),
+ fecha,
+ dir: document.getElementById('sheet-dir').value.trim(),
+ de: document.getElementById('sheet-de').value.trim(),
+ metodo: metodoResumen,
+ taxes: storedTaxes,
+ inst: instHtml,
+ author: currentSession.fullname || 'Operador',
+ count: linesCount
+ };
+ 
+ if (sb) {
+ const { data, error } = await sb.from('pc_sheets').insert({
+ code: entry.code,
+ nombre: entry.nombre,
+ fecha: entry.fecha,
+ dir: entry.dir,
+ de: entry.de,
+ metodo: entry.metodo,
+ taxes: entry.taxes,
+ inst: entry.inst,
+ author: entry.author,
+ doc_count: entry.count
+ }).select().single();
+ if (!error && data) {
+ entry.id = data.id;
+ entry.localId = data.id;
+ }
+ }
+ 
+ state.sheets.unshift(entry);
+ storeSet(KEYS.sheets, JSON.stringify(state.sheets));
+ renderSavedSheets();
+ renderFinancialSummary();
+ updateNavCounters();
+ document.getElementById('sheet-status-msg').textContent = 'Planilla guardada';
+ }
+ 
+ async function deleteSavedSheet(index) {
+ const s = state.sheets[index];
+ if (!s) return;
+ const confirmed = window.confirm(`¿Eliminar "${s.code}"?`);
+ if (!confirmed) return;
+ 
+ if (sb) {
+ if (s.id) {
+ const { error } = await sb.from('pc_sheets').delete().eq('id', s.id);
+ if (error) console.error('Error eliminando planilla en Supabase:', error);
+ } else {
+ await sb.from('pc_sheets').delete().eq('code', s.code).eq('nombre', s.nombre || '');
+ }
+ }
+ 
+ state.sheets.splice(index, 1);
+ storeSet(KEYS.sheets, JSON.stringify(state.sheets));
+ renderSavedSheets();
+ renderFinancialSummary();
+ updateNavCounters();
+ document.getElementById('sheet-status-msg').textContent = `Eliminada: ${s.code}`;
+ }
+ 
+ function parseDMY(str) {
+ const parts = (str || '').split('/');
+ if (parts.length !== 3) return null;
+ const [d, m, y] = parts.map(Number);
+ if (!d || !m || !y) return null;
+ return new Date(y, m - 1, d);
+ }
+ 
+ function computeSheetBreakdown(sheet) {
+ const taxes = sheet.taxes || {};
+ let efectivo = 0;
+ let transferencia = 0;
+ const fallbackMethod = (sheet.metodo || 'Efectivo') === 'Transferencia' ? 'Transferencia' : 'Efectivo';
+ state.taxes.forEach(t => {
+ const item = taxes[t.id];
+ if (!item) return;
+ const rowTotal = Number(item.qty || 0) * Number(item.unit || 0);
+ if (rowTotal <= 0) return;
+ const m = item.method === 'Transferencia' ? 'Transferencia' : (item.method === 'Efectivo' ? 'Efectivo' : fallbackMethod);
+ if (m === 'Transferencia') transferencia += rowTotal;
+ else efectivo += rowTotal;
+ });
+ return { efectivo, transferencia, total: efectivo + transferencia };
+ }
+
+ function computeSheetTotal(sheet) {
+ return computeSheetBreakdown(sheet).total;
+ }
+ 
+ function setFinancePeriod(period) {
+ state.activeFinPeriod = period;
+ ['day', 'week', 'month', 'all'].forEach(p => {
+ const el = document.getElementById('fin-tab-' + p);
+ const active = p === period;
+ el.className = active
+ ? 'px-gutter-sm py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm cursor-pointer'
+ : 'px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer';
+ });
+ renderFinancialSummary();
+ }
+ 
+ function renderFinancialSummary() {
+ const refDate = parseDMY(document.getElementById('sheet-fecha').value) || new Date();
+ const filtered = state.sheets.filter(s => {
+ if (state.activeFinPeriod === 'all') return true;
+ const d = parseDMY(s.fecha);
+ if (!d) return true;
+ const diffDays = Math.abs(Math.round((refDate - d) / 86400000));
+ if (state.activeFinPeriod === 'day') return diffDays === 0;
+ if (state.activeFinPeriod === 'week') return diffDays <= 7;
+ if (state.activeFinPeriod === 'month') return d.getMonth() === refDate.getMonth() && d.getFullYear() === refDate.getFullYear();
+ return true;
+ });
+ let efectivoTotal = 0, efectivoCount = 0;
+ let transferTotal = 0, transferCount = 0;
+ filtered.forEach(s => {
+ const br = computeSheetBreakdown(s);
+ if (br.efectivo > 0) {
+ efectivoTotal += br.efectivo;
+ efectivoCount++;
+ }
+ if (br.transferencia > 0) {
+ transferTotal += br.transferencia;
+ transferCount++;
+ }
+ if (br.total === 0) {
+ if ((s.metodo || 'Efectivo') === 'Transferencia') transferCount++;
+ else efectivoCount++;
+ }
+ });
+ document.getElementById('fin-efectivo-total').textContent = formatRD(efectivoTotal);
+ document.getElementById('fin-efectivo-count').textContent = `${efectivoCount} ${efectivoCount === 1 ? 'planilla' : 'planillas'}`;
+ document.getElementById('fin-transfer-total').textContent = formatRD(transferTotal);
+ document.getElementById('fin-transfer-count').textContent = `${transferCount} ${transferCount === 1 ? 'planilla' : 'planillas'}`;
+ document.getElementById('fin-period-total').textContent = formatRD(efectivoTotal + transferTotal);
+ }
+ 
+ function loadSavedSheet(index) {
+ const s = state.sheets[index];
+ if (!s) return;
+ document.getElementById('sheet-nombre').value = s.nombre || '';
+ document.getElementById('sheet-fecha').value = s.fecha || '';
+ document.getElementById('sheet-dir').value = s.dir || '';
+ document.getElementById('sheet-de').value = s.de || '';
+ 
+ const editorEl = document.getElementById('sheet-inst-editor');
+ const rawInst = s.inst || '';
+ if (/<[a-z][\s\S]*>/i.test(rawInst)) {
+ editorEl.innerHTML = sanitizeRichHtml(rawInst);
+ } else {
+ editorEl.innerHTML = escapeHtml(rawInst).replace(/\n/g, '<br>');
+ }
+ 
+ const taxes = s.taxes || {};
+ const fallbackMethod = (s.metodo || 'Efectivo') === 'Transferencia' ? 'Transferencia' : 'Efectivo';
+ state.taxes.forEach(t => {
+ const item = taxes[t.id] || { qty: 0, unit: t.defaultUnit, method: fallbackMethod };
+ const qEl = document.getElementById('tax-qty-' + t.id);
+ const uEl = document.getElementById('tax-unit-' + t.id);
+ const mEl = document.getElementById('tax-method-' + t.id);
+ if (qEl) qEl.value = item.qty || 0;
+ if (uEl) uEl.value = item.unit || 0;
+ if (mEl) mEl.value = item.method === 'Transferencia' ? 'Transferencia' : (item.method === 'Efectivo' ? 'Efectivo' : fallbackMethod);
+ });
+ syncPreview();
+ document.getElementById('sheet-status-msg').textContent = `Cargada: ${s.code}`;
+ }
+ 
+ function openEditSheetModal(index) {
+ const s = state.sheets[index];
+ if (!s) return;
+ document.getElementById('edit-sheet-index').value = index;
+ document.getElementById('edit-sheet-subtitle').textContent = s.code;
+ document.getElementById('edit-sheet-nombre').value = s.nombre || '';
+ document.getElementById('edit-sheet-fecha').value = s.fecha || '';
+ document.getElementById('edit-sheet-dir').value = s.dir || '';
+ document.getElementById('edit-sheet-de').value = s.de || '';
+ document.getElementById('edit-sheet-metodo').value = s.metodo || 'Efectivo';
+ 
+ const rawInst = s.inst || '';
+ const editor = document.getElementById('edit-sheet-inst');
+ editor.innerHTML = /<[a-z][\s\S]*>/i.test(rawInst)
+ ? sanitizeRichHtml(rawInst)
+ : escapeHtml(rawInst).replace(/\n/g, '<br>');
+ 
+ const taxesBox = document.getElementById('edit-sheet-taxes-box');
+ const sTaxes = s.taxes || {};
+ if (!state.taxes.length) {
+ taxesBox.innerHTML = '<p class="font-body text-body-sm text-light-on-surface-variant">Sin impuestos configurados.</p>';
+ } else {
+ taxesBox.innerHTML = state.taxes.map(t => {
+ const item = sTaxes[t.id] || { qty: 0, unit: t.defaultUnit, method: 'Efectivo' };
+ const mVal = item.method === 'Transferencia' ? 'Transferencia' : 'Efectivo';
+ return `
+ <div class="grid grid-cols-12 gap-gutter-xs items-center">
+ <span class="col-span-4 font-body text-body-sm text-light-on-surface truncate">${escapeHtml(t.label)}</span>
+ <select id="edit-tax-method-${escapeHtml(t.id)}" aria-label="Método ${escapeHtml(t.label)}" class="col-span-2 px-1 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-[11px] text-light-on-surface">
+ <option value="Efectivo" ${mVal === 'Efectivo' ? 'selected' : ''}>Efectivo</option>
+ <option value="Transferencia" ${mVal === 'Transferencia' ? 'selected' : ''}>Transf.</option>
+ </select>
+ <input id="edit-tax-qty-${escapeHtml(t.id)}" type="number" min="0" step="1" value="${Number(item.qty || 0)}" aria-label="Cantidad ${escapeHtml(t.label)}" class="col-span-3 px-gutter-xs py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-center text-light-on-surface">
+ <input id="edit-tax-unit-${escapeHtml(t.id)}" type="number" min="0" step="50" value="${Number(item.unit ?? t.defaultUnit)}" aria-label="Precio unitario ${escapeHtml(t.label)}" class="col-span-3 px-gutter-xs py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-code text-code-sm text-right text-light-on-surface">
+ </div>
+ `;
+ }).join('');
+ }
+ 
+ const modal = document.getElementById('edit-sheet-modal');
+ modal.classList.remove('hidden');
+ modal.classList.add('flex');
+ }
+ 
+ function closeEditSheetModal() {
+ const modal = document.getElementById('edit-sheet-modal');
+ modal.classList.add('hidden');
+ modal.classList.remove('flex');
+ }
+ 
+ async function saveEditedSheet(e) {
+ e.preventDefault();
+ const idx = parseInt(document.getElementById('edit-sheet-index').value, 10);
+ const s = state.sheets[idx];
+ if (!s) return;
+ 
+ const fecha = document.getElementById('edit-sheet-fecha').value.trim() || s.fecha || todayDMY();
+ const editor = document.getElementById('edit-sheet-inst');
+ const instHtml = sanitizeRichHtml(editor.innerHTML);
+ const linesCount = (editor.innerText || '').split('\n').map(l => l.trim()).filter(Boolean).length;
+ 
+ const updatedTaxes = {};
+ state.taxes.forEach(t => {
+ const qEl = document.getElementById('edit-tax-qty-' + t.id);
+ const uEl = document.getElementById('edit-tax-unit-' + t.id);
+ const mEl = document.getElementById('edit-tax-method-' + t.id);
+ updatedTaxes[t.id] = {
+ qty: qEl ? Math.max(0, parseInt(qEl.value, 10) || 0) : 0,
+ unit: uEl ? Math.max(0, parseFloat(uEl.value) || 0) : 0,
+ method: mEl?.value === 'Transferencia' ? 'Transferencia' : 'Efectivo'
+ };
+ });
+ 
+ s.fecha = fecha;
+ s.code = 'MENSAJERIA DE ' + fecha;
+ s.nombre = document.getElementById('edit-sheet-nombre').value.trim();
+ s.dir = document.getElementById('edit-sheet-dir').value.trim();
+ s.de = document.getElementById('edit-sheet-de').value.trim();
+ s.metodo = document.getElementById('edit-sheet-metodo').value;
+ s.taxes = updatedTaxes;
+ s.inst = instHtml;
+ s.count = linesCount;
+ 
+ if (sb) {
+ if (s.id) {
+ await sb.from('pc_sheets').update({
+ code: s.code,
+ nombre: s.nombre,
+ fecha: s.fecha,
+ dir: s.dir,
+ de: s.de,
+ metodo: s.metodo,
+ taxes: s.taxes,
+ inst: s.inst,
+ doc_count: s.count
+ }).eq('id', s.id);
+ }
+ }
+ 
+ storeSet(KEYS.sheets, JSON.stringify(state.sheets));
+ closeEditSheetModal();
+ renderSavedSheets();
+ renderFinancialSummary();
+ document.getElementById('sheet-status-msg').textContent = `Modificada: ${s.code}`;
+ }
+ 
+ function renderSavedSheets() {
+ document.getElementById('sheets-count').textContent = `${state.sheets.length} ${state.sheets.length === 1 ? 'archivo' : 'archivos'}`;
+ if (!state.sheets.length) {
+ document.getElementById('saved-sheets-list').innerHTML = '<p class="py-gutter-md font-body text-body-sm text-light-on-surface-variant">Sin planillas guardadas.</p>';
+ return;
+ }
+ document.getElementById('saved-sheets-list').innerHTML = state.sheets.map((s, idx) => `
+ <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+ <div class="min-w-0 flex-1">
+ <p class="font-code text-code-sm text-light-primary truncate">${escapeHtml(s.code)}</p>
+ <p class="font-body text-body-sm text-light-on-surface-variant">${s.count} &bull; ${escapeHtml(s.metodo || 'Efectivo')} &bull; ${formatRD(computeSheetTotal(s))}</p>
+ </div>
+ <div class="flex items-center gap-gutter-xs shrink-0">
+ <button type="button" onclick="loadSavedSheet(${idx})" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-sm cursor-pointer">Cargar</button>
+ <button type="button" onclick="openEditSheetModal(${idx})" title="Modificar planilla guardada" aria-label="Modificar ${escapeHtml(s.code)}" class="inline-flex items-center justify-center w-8 h-7 rounded border border-light-outline-variant text-light-on-surface-variant hover:border-light-primary hover:text-light-primary cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+ </button>
+ <button type="button" onclick="deleteSavedSheet(${idx})" title="Eliminar planilla guardada" aria-label="Eliminar ${escapeHtml(s.code)}" class="inline-flex items-center justify-center w-8 h-7 rounded border border-light-outline-variant text-light-on-surface-variant hover:border-light-error hover:text-light-error hover:bg-light-error-container/30 cursor-pointer">
+ <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+ </button>
+ </div>
+ </div>
+ `).join('');
+ }
+ 
+ function renderRequesters() {
+ const counts = {};
+ state.docs.filter(d => d.bucket !== 'archive').forEach(d => {
+ counts[d.requester] = (counts[d.requester] || 0) + 1;
+ });
+ document.getElementById('req-table-title').textContent = `Solicitantes Registrados (${state.requesters.length})`;
+ document.getElementById('req-tbody').innerHTML = state.requesters.map(r => {
+ const count = counts[r.name] || 0;
+ const badge = r.active
+ ? '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Activo</span>'
+ : '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Inactivo</span>';
+ return `
+ <tr class="hover:bg-light-surface-container-low transition-colors">
+ <td class="py-gutter-md px-gutter-lg">
+ <p class="font-title text-title-md text-light-on-surface">${escapeHtml(r.name)}</p>
+ <p class="font-code text-code-sm text-light-on-surface-variant">${escapeHtml(r.contact || '')}</p>
+ </td>
+ <td class="py-gutter-md px-gutter-lg font-body text-body-sm text-light-on-surface-variant">${escapeHtml(r.area || '')}</td>
+ <td class="py-gutter-md px-gutter-lg font-code text-code-sm text-light-on-surface tabular-nums">${count} activos</td>
+ <td class="py-gutter-md px-gutter-lg">${badge}</td>
+ <td class="py-gutter-md px-gutter-lg text-right flex items-center justify-end gap-gutter-xs">
+ <button type="button" onclick="editRequester('${escapeHtml(r.id)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-sm cursor-pointer">Editar</button>
+ <button type="button" onclick="toggleRequester('${escapeHtml(r.id)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-sm cursor-pointer">${r.active ? 'Desactivar' : 'Activar'}</button>
+ </td>
+ </tr>
+ `;
+ }).join('');
+ }
+ 
+ function showReqMsg(text, isErr) {
+ const msg = document.getElementById('req-msg');
+ msg.className = isErr
+ ? 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm'
+ : 'px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-body text-body-sm';
+ msg.textContent = text;
+ msg.classList.remove('hidden');
+ }
+ 
+ async function saveRequester(e) {
+ e.preventDefault();
+ const id = document.getElementById('req-edit-id').value;
+ const name = document.getElementById('req-name').value.trim();
+ const area = document.getElementById('req-area').value.trim();
+ const contact = document.getElementById('req-contact').value.trim();
+ if (!name) {
+ showReqMsg('Completa el nombre.', true);
+ return;
+ }
+ 
+ if (id) {
+ const r = state.requesters.find(x => x.id === id);
+ if (r) {
+ r.name = name; r.area = area; r.contact = contact;
+ if (sb) await sb.from('pc_requesters').update({ name, area, contact }).eq('id', id);
+ }
+ showReqMsg('Actualizado.', false);
+ } else {
+ const newReq = { id: 'r' + Date.now(), name, area, contact, active: true };
+ if (sb) await sb.from('pc_requesters').insert(newReq);
+ state.requesters.unshift(newReq);
+ showReqMsg('Agregado.', false);
+ }
+ 
+ storeSet(KEYS.reqs, JSON.stringify(state.requesters));
+ document.getElementById('req-edit-id').value = '';
+ document.getElementById('req-name').value = '';
+ document.getElementById('req-area').value = '';
+ document.getElementById('req-contact').value = '';
+ document.getElementById('req-form-title').textContent = 'Agregar Solicitante';
+ document.getElementById('req-submit-label').textContent = 'Guardar Solicitante';
+ syncRequesterOptions();
+ renderRequesters();
+ }
+ 
+ function editRequester(id) {
+ const r = state.requesters.find(x => x.id === id);
+ if (!r) return;
+ document.getElementById('req-edit-id').value = r.id;
+ document.getElementById('req-name').value = r.name;
+ document.getElementById('req-area').value = r.area;
+ document.getElementById('req-contact').value = r.contact;
+ document.getElementById('req-form-title').textContent = 'Editar Solicitante';
+ document.getElementById('req-submit-label').textContent = 'Actualizar Solicitante';
+ document.getElementById('req-name').focus();
+ }
+ 
+ async function toggleRequester(id) {
+ const r = state.requesters.find(x => x.id === id);
+ if (!r) return;
+ r.active = !r.active;
+ if (sb) await sb.from('pc_requesters').update({ active: r.active }).eq('id', id);
+ storeSet(KEYS.reqs, JSON.stringify(state.requesters));
+ syncRequesterOptions();
+ renderRequesters();
+ }
+ 
+ function renderUsers() {
+ document.getElementById('usr-table-title').textContent = `Cuentas Autorizadas (${state.users.length})`;
+ document.getElementById('usr-tbody').innerHTML = state.users.map(u => {
+ let badge = '', action = '';
+ if (u.protected) {
+ badge = '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Protegido</span>';
+ action = '<span class="font-body text-body-sm text-light-on-surface-variant">Cuenta base</span>';
+ } else {
+ badge = u.active
+ ? '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Activo</span>'
+ : '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Inactivo</span>';
+ action = `<button type="button" onclick="toggleUser('${escapeHtml(u.username)}')" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-error font-label text-label-sm cursor-pointer">${u.active ? 'Desactivar' : 'Activar'}</button>`;
+ }
+ return `
+ <tr class="hover:bg-light-surface-container-low transition-colors">
+ <td class="py-gutter-md px-gutter-lg">
+ <p class="font-title text-title-md text-light-on-surface">${escapeHtml(u.fullname)}</p>
+ <p class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(u.role || 'Operador')}</p>
+ </td>
+ <td class="py-gutter-md px-gutter-lg font-code text-code-sm text-light-on-surface">${escapeHtml(u.username)}</td>
+ <td class="py-gutter-md px-gutter-lg">${badge}</td>
+ <td class="py-gutter-md px-gutter-lg text-right">${action}</td>
+ </tr>
+ `;
+ }).join('');
+ }
+ 
+ function showUsrMsg(text, isErr) {
+ const msg = document.getElementById('usr-msg');
+ msg.className = isErr
+ ? 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm'
+ : 'px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-body text-body-sm';
+ msg.textContent = text;
+ msg.classList.remove('hidden');
+ }
+ 
+ async function addUser(e) {
+ e.preventDefault();
+ const fullname = document.getElementById('usr-fullname').value.trim();
+ const username = document.getElementById('usr-username').value.trim().toLowerCase();
+ const role = document.getElementById('usr-role').value.trim() || 'Operador';
+ const password = document.getElementById('usr-pass').value;
+ const verif = document.getElementById('usr-verif').value.trim();
+ 
+ if (!fullname || !username || !password) {
+ showUsrMsg('Completa los campos obligatorios.', true);
+ return;
+ }
+ if (verif !== ADMIN_VERIF_CODE) {
+ showUsrMsg('Código de verificación inválido.', true);
+ return;
+ }
+ if (state.users.some(u => u.username.toLowerCase() === username)) {
+ showUsrMsg('Ese nombre de usuario ya existe.', true);
+ return;
+ }
+ 
+ const newUser = { username, fullname, role, password, protected: false, active: true };
+ if (sb) {
+ const { error } = await sb.from('pc_users').insert(newUser);
+ if (error) { showUsrMsg('Error en Supabase: ' + error.message, true); return; }
+ }
+ state.users.push(newUser);
+ storeSet(KEYS.users, JSON.stringify(state.users));
+ showUsrMsg(`Usuario ${username} autorizado.`, false);
+ e.target.reset();
+ renderUsers();
+ }
+ 
+ async function toggleUser(username) {
+ const u = state.users.find(x => x.username === username);
+ if (!u || u.protected) return;
+ u.active = !u.active;
+ if (sb) await sb.from('pc_users').update({ active: u.active }).eq('username', username);
+ storeSet(KEYS.users, JSON.stringify(state.users));
+ renderUsers();
+ }
+ 
+ function showOptMsg(text, isErr) {
+ const el = document.getElementById('opt-msg');
+ el.className = isErr
+ ? 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm'
+ : 'px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-body text-body-sm';
+ el.textContent = text;
+ el.classList.remove('hidden');
+ }
+ 
+ function renderCatalogOptions() {
+ document.getElementById('opt-cats-list').innerHTML = state.categories.map((c, idx) => `
+ <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+ <span>${escapeHtml(c)}</span>
+ <button type="button" onclick="removeCategoryOption(${idx})" aria-label="Quitar ${escapeHtml(c)}" class="text-light-on-surface-variant hover:text-light-error cursor-pointer">&times;</button>
+ </span>
+ `).join('');
+ 
+ document.getElementById('opt-taxes-list').innerHTML = state.taxes.map((t, idx) => `
+ <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant font-label text-label-sm text-light-on-surface">
+ <span>${escapeHtml(t.label)} (RD$ ${t.defaultUnit})</span>
+ <button type="button" onclick="removeTaxOption(${idx})" aria-label="Quitar ${escapeHtml(t.label)}" class="text-light-on-surface-variant hover:text-light-error cursor-pointer">&times;</button>
+ </span>
+ `).join('');
+ }
+ 
+ async function addCategoryOption(e) {
+ e.preventDefault();
+ const name = document.getElementById('opt-cat-name').value.trim();
+ const code = document.getElementById('opt-cat-verif').value.trim();
+ if (!name) { showOptMsg('Escribe el nombre de la categoría.', true); return; }
+ if (code !== ADMIN_VERIF_CODE) { showOptMsg('Código de verificación inválido.', true); return; }
+ if (state.categories.some(c => c.toLowerCase() === name.toLowerCase())) { showOptMsg('Esa categoría ya existe.', true); return; }
+ 
+ if (sb) await sb.from('pc_categories').insert({ name, sort_order: state.categories.length + 1 });
+ state.categories.push(name);
+ storeSet(KEYS.cats, JSON.stringify(state.categories));
+ e.target.reset();
+ syncCategoryOptions();
+ renderCatalogOptions();
+ showOptMsg(`Categoría "${name}" agregada.`, false);
+ }
+ 
+ async function removeCategoryOption(idx) {
+ const name = state.categories[idx];
+ if (sb && name) await sb.from('pc_categories').delete().eq('name', name);
+ state.categories.splice(idx, 1);
+ storeSet(KEYS.cats, JSON.stringify(state.categories));
+ syncCategoryOptions();
+ renderCatalogOptions();
+ }
+ 
+ async function addTaxOption(e) {
+ e.preventDefault();
+ const label = document.getElementById('opt-tax-name').value.trim();
+ const unit = Math.max(0, parseFloat(document.getElementById('opt-tax-unit').value) || 0);
+ const code = document.getElementById('opt-tax-verif').value.trim();
+ if (!label) { showOptMsg('Escribe el nombre del impuesto.', true); return; }
+ if (code !== ADMIN_VERIF_CODE) { showOptMsg('Código de verificación inválido.', true); return; }
+ if (state.taxes.some(t => t.label.toLowerCase() === label.toLowerCase())) { showOptMsg('Ese impuesto ya existe.', true); return; }
+ 
+ const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('imp-' + Date.now());
+ const newTax = { id, label, defaultQty: 0, defaultUnit: unit };
+ if (sb) await sb.from('pc_taxes').insert({ id, label, default_qty: 0, default_unit: unit, sort_order: state.taxes.length + 1 });
+ state.taxes.push(newTax);
+ storeSet(KEYS.taxes, JSON.stringify(state.taxes));
+ e.target.reset();
+ renderTaxInputs();
+ syncPreview();
+ renderCatalogOptions();
+ showOptMsg(`Impuesto "${label}" agregado.`, false);
+ }
+ 
+ async function removeTaxOption(idx) {
+ const tax = state.taxes[idx];
+ if (sb && tax) await sb.from('pc_taxes').delete().eq('id', tax.id);
+ state.taxes.splice(idx, 1);
+ storeSet(KEYS.taxes, JSON.stringify(state.taxes));
+ renderTaxInputs();
+ syncPreview();
+ renderCatalogOptions();
+ }
+ 
+ function switchBackupTab(tab) {
+ const isExport = tab === 'export';
+ document.getElementById('bkp-panel-export').classList.toggle('hidden', !isExport);
+ document.getElementById('bkp-panel-export').classList.toggle('flex', isExport);
+ document.getElementById('bkp-panel-import').classList.toggle('hidden', isExport);
+ document.getElementById('bkp-panel-import').classList.toggle('flex', !isExport);
+ }
+ 
+ function openBackupPreview() {
+ const data = {
+ exportedAt: new Date().toISOString(),
+ docs: state.docs,
+ sheets: state.sheets,
+ requesters: state.requesters,
+ users: state.users,
+ categories: state.categories,
+ taxes: state.taxes,
+ fieldConfig: state.fieldConfig
+ };
+ document.getElementById('backup-summary').textContent = `${state.docs.length} trámites • ${state.sheets.length} planillas • ${state.requesters.length} solicitantes • ${state.users.length} usuarios`;
+ document.getElementById('backup-json-text').value = JSON.stringify(data, null, 2);
+ document.getElementById('backup-copy-msg').classList.add('hidden');
+ document.getElementById('restore-status-msg').classList.add('hidden');
+ switchBackupTab('export');
+ const modal = document.getElementById('backup-modal');
+ modal.classList.remove('hidden');
+ modal.classList.add('flex');
+ }
+ 
+ function closeBackupPreview() {
+ const modal = document.getElementById('backup-modal');
+ modal.classList.add('hidden');
+ modal.classList.remove('flex');
+ }
+ 
+ function copyBackupJson() {
+ const ta = document.getElementById('backup-json-text');
+ ta.select();
+ navigator.clipboard?.writeText(ta.value);
+ document.getElementById('backup-copy-msg').classList.remove('hidden');
+ }
+ 
+ function handleBackupFile(e) {
+ const file = e.target.files?.[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => { document.getElementById('restore-json-text').value = ev.target.result || ''; };
+ reader.readAsText(file);
+ }
+ 
+ async function restoreBackupFromText() {
+ const raw = document.getElementById('restore-json-text').value.trim();
+ const msg = document.getElementById('restore-status-msg');
+ if (!raw) {
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm';
+ msg.textContent = 'Selecciona un archivo .json o pega el respaldo.';
+ msg.classList.remove('hidden');
+ return;
+ }
+ try {
+ const parsed = JSON.parse(raw);
+ if (Array.isArray(parsed.docs)) {
+ state.docs = parsed.docs;
+ storeSet(KEYS.docs, JSON.stringify(state.docs));
+ if (sb) {
+ for (const d of state.docs) await persistDoc(d);
+ }
+ }
+ if (Array.isArray(parsed.requesters)) {
+ state.requesters = parsed.requesters;
+ storeSet(KEYS.reqs, JSON.stringify(state.requesters));
+ if (sb) await sb.from('pc_requesters').upsert(state.requesters);
+ }
+ if (Array.isArray(parsed.users)) {
+ state.users = parsed.users;
+ storeSet(KEYS.users, JSON.stringify(state.users));
+ if (sb) await sb.from('pc_users').upsert(state.users);
+ }
+ if (Array.isArray(parsed.sheets)) {
+ state.sheets = parsed.sheets;
+ storeSet(KEYS.sheets, JSON.stringify(state.sheets));
+ }
+ if (Array.isArray(parsed.categories)) {
+ state.categories = parsed.categories;
+ storeSet(KEYS.cats, JSON.stringify(state.categories));
+ }
+ if (Array.isArray(parsed.taxes)) {
+ state.taxes = parsed.taxes;
+ storeSet(KEYS.taxes, JSON.stringify(state.taxes));
+ }
+ if (parsed.fieldConfig) {
+ state.fieldConfig = mergeFieldConfig(parsed.fieldConfig);
+ storeSet(KEYS.fieldConfig, JSON.stringify(state.fieldConfig));
+ }
+ renderEverything();
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-body text-body-sm';
+ msg.textContent = 'Respaldo restaurado.';
+ msg.classList.remove('hidden');
+ } catch (err) {
+ msg.className = 'px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-body text-body-sm';
+ msg.textContent = 'Formato JSON inválido.';
+ msg.classList.remove('hidden');
+ }
+ }
+ 
+ (async function initApp() {
+ document.getElementById('sheet-fecha').value = todayDMY();
+ await refreshAllData();
+ applyFieldLabelsAndDefaults(true);
+ syncPreview();
+ setFinancePeriod('week');
+ 
+ const isLocked = storeGet(KEYS.locked) === '1';
+ const rawSession = storeGet(KEYS.session);
+ if (isLocked || !rawSession) {
+ showLoginScreen();
+ } else {
+ try {
+ showAppScreen(JSON.parse(rawSession));
+ } catch (e) {
+ showLoginScreen();
+ }
+ }
+ })();
+ </script>
+</body>
+</html>
